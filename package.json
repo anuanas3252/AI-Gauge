@@ -217,7 +217,7 @@
     "tsx": "^4.23.16",
     "typescript": "~6.0",
     "typescript-eslint": "^8.76.0",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "zod": "^4.6.7"
