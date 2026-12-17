@@ -40,9 +40,21 @@ describe('findFixtureLeaks', () => {
     expect(findFixtureLeaks(text)).toEqual([]);
   });
 
-  it('flags trailing content after a redacted bearer value', () => {
-    expect(findFixtureLeaks('Bearer [REDACTED]private')).toEqual([{ line: 1, kind: 'bearer' }]);
+  it.each([
+    'Bearer [REDACTED]private',
+    'Bearer [REDACTED] private',
+    'Bearer [REDACTED],private',
+    'Bearer [REDACTED]}x',
+  ])('flags trailing content after a redacted bearer value: %s', (text) => {
+    expect(findFixtureLeaks(text)).toEqual([{ line: 1, kind: 'bearer' }]);
   });
+
+  it.each(['"Authorization": "Bearer [REDACTED]"', 'Bearer [REDACTED]'])(
+    'accepts a complete redacted bearer value: %s',
+    (text) => {
+      expect(findFixtureLeaks(text)).toEqual([]);
+    },
+  );
 
   it('flags a near-placeholder identity value', () => {
     expect(findFixtureLeaks('"emailAddress": "user@exampleXcom"')).toContainEqual({

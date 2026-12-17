@@ -3,7 +3,7 @@ import { PLACEHOLDERS } from './redact-fixtures';
 const emailPattern = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const jwtPattern = /eyJ[A-Za-z0-9_-]{10,}/;
 const keyPattern = /sk-[A-Za-z0-9_-]{8,}/;
-const bearerPattern = /\bBearer\s+(?!\[REDACTED\](?:\s|$|["',}]))(?=\S)/i;
+const bearerPattern = /\bBearer\s+(?!\[REDACTED\](?:["']|$))(?=\S)/i;
 const avatarPattern = /https?:\/\/\S*avatar\S*/i;
 const identifierPattern = /"(?:accountUuid|organizationUuid|userID)"\s*:/;
 
