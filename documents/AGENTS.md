@@ -83,7 +83,8 @@ test/               fixtures/<provider>/, fakes/ (fake kimi/agy binaries), integ
 | `providers/` | `core/`, port *interfaces* from `infra/`, `zod`, the TOML parser | `vscode`, `node:fs`, `node:child_process`, `node:http`, `node:net` |
 | `infra/` | `node:*`, `core/` types | `vscode`, `providers/`, `host/` |
 | `host/` | everything except `webview/` | |
-| `webview/` | `webview/`, `shared/` | `vscode`, any `node:*`, everything else |
+| `webview/` | `webview/`, `shared/`, `import type` from `core/types` | `vscode`, any `node:*`, `zod`, everything else |
+| `shared/` | `shared/`, `import type` from `core/types` | `vscode`, any `node:*`, `infra/`, `providers/`, `host/`, `extension.ts` |
 | `extension.ts` | everything | |
 
 Only `infra/` touches the filesystem, processes or sockets. Only `host/` and `extension.ts` import `vscode`. That's what lets `core/` be tested without VS Code, and it lets the guarantee tests prove the "no credentials, no network" promise by spying on a single layer.

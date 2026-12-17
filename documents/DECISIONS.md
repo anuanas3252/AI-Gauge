@@ -45,6 +45,8 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | D-026 | No git hooks in v1 | Proposed |
 | D-027 | Extension name: AI Gauge | Accepted |
 | D-028 | Marketplace publishing through Trusted Publishing, not a PAT | Proposed |
+| D-029 | `shared/` and `webview/` may type-import `core/types` | Proposed |
+| D-030 | Credential path literals are allowed only in `src/infra/paths.ts` and tests | Proposed |
 
 ## Entry template
 
@@ -256,6 +258,18 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
   - Azure DevOps PAT: being retired.
   - `vsce publish --azure-credential` with a Microsoft Entra ID managed identity: aimed at Azure Pipelines, and more setup for no benefit here.
 
+### D-029 `shared/` and `webview/` may type-import `core/types`
+- **Status:** Proposed · **Date:** 2026-12-17 · **By:** builder · **Spec:** §7.2, §7.5
+- **Context:** The webview and host need the same snapshot and message types, but runtime core code must not reach the webview bundle.
+- **Decision:** `shared/` and `webview/` may type-import `core/types`; runtime core imports remain forbidden.
+- **Consequences:** Type imports are erased by esbuild, so no core code reaches the webview bundle. ESLint permits these imports only with `import type`.
+
+### D-030 Credential path literals are allowed only in `src/infra/paths.ts` and tests
+- **Status:** Proposed · **Date:** 2026-12-17 · **By:** builder · **Spec:** §8
+- **Context:** The runtime refusal in `infra/paths` must name the credential paths it refuses, and refusal tests must construct those paths inside temporary homes.
+- **Decision:** The credential-literal lint ban exempts `src/infra/paths.ts` and every `**/*.test.ts` file; it applies everywhere else in `src/**` and `scripts/**`.
+- **Consequences:** Production path literals stay centralised, while tests can prove credential refusal without touching a real home. Both exemptions live in the ESLint config, not in disable comments.
+
 ---
 
 ## Open questions
@@ -285,3 +299,4 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | 2026-12-16 | Owner named the extension **AI Gauge** (D-027, resolves O-1). Spec bumped to v1.2, with the name and derived identifiers (`aiGauge.*`, `~/.ai-gauge/`) updated throughout. | this change |
 | 2026-12-16 | Root `AGENTS.md` added, pointing agents that auto-load it to `documents/` | this change |
 | 2026-12-17 | Publishing steps updated for the retirement of Azure DevOps global PATs: the Marketplace now uses Trusted Publishing (D-028). Open VSX checked: no extension is named AI Gauge. | this change |
+| 2026-12-17 | ESLint layer and security guards added; `shared/` and `webview/` may type-import `core/types` (D-029), with credential-literal exemptions for `infra/paths` and tests (D-030). | this change |

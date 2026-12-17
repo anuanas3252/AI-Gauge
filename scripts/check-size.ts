@@ -2,7 +2,10 @@ import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BUNDLE_BUDGET_BYTES, totalBundleBytes } from './lib/size-budget';
 
-type BundleFile = { path: string; size: number };
+interface BundleFile {
+  path: string;
+  size: number;
+}
 
 async function walk(directory: string): Promise<BundleFile[]> {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -22,7 +25,9 @@ async function walk(directory: string): Promise<BundleFile[]> {
 try {
   const files = await walk('dist');
   const total = totalBundleBytes(files);
-  process.stdout.write(`dist/ total: ${total} bytes (budget ${BUNDLE_BUDGET_BYTES})\n`);
+  process.stdout.write(
+    `dist/ total: ${String(total)} bytes (budget ${String(BUNDLE_BUDGET_BYTES)})\n`,
+  );
   if (total > BUNDLE_BUDGET_BYTES) {
     process.exitCode = 1;
   }
