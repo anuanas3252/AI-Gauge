@@ -49,6 +49,7 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | D-030 | Credential path literals are allowed only in `src/infra/paths.ts` and tests | Proposed |
 | D-031 | A configured binary path is used alone | Proposed |
 | D-032 | The Phase 1 probe covers the Claude cache and agy only | Proposed |
+| D-033 | Display never rounds up to 100% | Proposed |
 
 ## Entry template
 
@@ -286,6 +287,13 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 - **Consequences:** The probe can capture redacted Claude cache and agy fixtures now. Feed and Kimi validation join the probe with their provider phases.
 - **Alternatives:** Probing the feed or Kimi without their bridge and process lifecycle was rejected because those sources are not available in Phase 1.
 
+### D-033 Display never rounds up to 100%
+- **Status:** Proposed · **Date:** 2026-12-17 · **By:** builder · **Spec:** §5.1, §6
+- **Context:** "100%" next to a model that's still available would read as a contradiction.
+- **Decision:** Display percentages are rounded except that values below 100 show at most `99%`; only values at or above 100 can show `100%` or more.
+- **Consequences:** A value such as 99.6% displays as `99%`, preserving the visual distinction between nearly exhausted and exhausted limits. The precise domain value remains unchanged.
+- **Alternatives:** Ordinary rounding for every value was rejected because it can display 100% while the underlying usage is still below 100%.
+
 ---
 
 ## Open questions
@@ -318,3 +326,4 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | 2026-12-17 | ESLint layer and security guards added; `shared/` and `webview/` may type-import `core/types` (D-029), with credential-literal exemptions for `infra/paths` and tests (D-030). | this change |
 | 2026-12-17 | Added central paths, credential-refusing read-only file access and binary lookup; configured binary paths are used alone (D-031). | this change |
 | 2026-12-17 | Added read-only probe and fixture redaction tooling; Phase 1 covers the Claude cache and agy only (D-032). | this change |
+| 2026-12-17 | Added core domain types, limit reset handling, severity and display formatting; display never rounds up to 100% (D-033). | this change |
