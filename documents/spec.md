@@ -1,10 +1,10 @@
-# Agent Quota — Product & System Design Spec
+# AI Gauge — Product & System Design Spec
 
-> Working name. A VS Code / Cursor extension that pins one view showing, for each AI coding tool the user has: **subscription**, **plan usage against limits**, and **which models are available or locked**.
+> A VS Code / Cursor extension that pins one view showing, for each AI coding tool the user has: **subscription**, **plan usage against limits**, and **which models are available or locked**.
 
 | | |
 |---|---|
-| Status | v1.1, ready for owner approval |
+| Status | v1.2, ready for owner approval (v1.2: extension named AI Gauge) |
 | Date | 2026-12-16 |
 | Target | VS Code ≥ 1.90 and VS Code–based editors (Cursor, Antigravity IDE, Windsurf, VSCodium) |
 | Distribution | VS Code Marketplace **and** Open VSX |
@@ -16,7 +16,7 @@
 
 People who pay for several AI coding subscriptions switch between them. Today they find out they're near a limit only when a tool refuses a request. To check, they have to open each CLI and run its own usage command, and those commands report in different formats.
 
-**Agent Quota answers one question at a glance: "How much of each plan have I used, and which models can I use right now?"** That lets the user pick the right tool before they get cut off.
+**AI Gauge answers one question at a glance: "How much of each plan have I used, and which models can I use right now?"** That lets the user pick the right tool before they get cut off.
 
 ### Success looks like
 - One click (or one glance at the status bar) shows all three plans side by side.
@@ -65,7 +65,7 @@ Every source below was verified on a real machine on 2026-12-16 (Linux, Claude C
 |---|---|---|
 | Installed? | `~/.claude/` exists (or `$CLAUDE_CONFIG_DIR`) | |
 | Subscription | `~/.claude.json` → `oauthAccount.{planDisplayName, organizationType, organizationRateLimitTier, billingType, hasExtraUsageEnabled, displayName, emailAddress, organizationName}` | Contains no tokens. Observed: `organizationType: "claude_max"`, `organizationRateLimitTier: "default_claude_max_20x"`, `planDisplayName: "Ultra"`. With `CLAUDE_CONFIG_DIR` set, the file lives inside that directory *(verify)*. Read only these two top-level keys: `oauthAccount` and `cachedUsageUtilization`. |
-| **Usage, live: status-line feed** | Claude Code's documented **status line** feature. Claude Code runs a user-configured command and passes it JSON on stdin that includes `rate_limits` *(docs)*. The extension installs a small **bridge script** as that command (§6.1), and the script saves the JSON to `~/.agent-quota/claude-statusline.json`. | Present only for Pro/Max/Ultra subscribers, and only after the first API response in a session. Each window can be absent on its own, and Claude Code drops a window once its `resets_at` passes. The command runs at session start and after every assistant message (plus other triggers), debounced at 300 ms. Docs: https://code.claude.com/docs/en/statusline |
+| **Usage, live: status-line feed** | Claude Code's documented **status line** feature. Claude Code runs a user-configured command and passes it JSON on stdin that includes `rate_limits` *(docs)*. The extension installs a small **bridge script** as that command (§6.1), and the script saves the JSON to `~/.ai-gauge/claude-statusline.json`. | Present only for Pro/Max/Ultra subscribers, and only after the first API response in a session. Each window can be absent on its own, and Claude Code drops a window once its `resets_at` passes. The command runs at session start and after every assistant message (plus other triggers), debounced at 300 ms. Docs: https://code.claude.com/docs/en/statusline |
 | Usage, extras and fallback | `~/.claude.json` → `cachedUsageUtilization.{fetchedAtMs, utilization}` | Written by Claude Code whenever it fetches usage (16.6 h old when observed). It's the only local source for **model-scoped limits** (e.g. Fable), **extra usage** and **spend**, and it's the fallback when the feed isn't connected yet. |
 | Models | No list. Derive from the families plus the `limits[].scope` in the cached usage (§6.3). | |
 
@@ -159,17 +159,17 @@ Every source below was verified on a real machine on 2026-12-16 (Linux, Claude C
 | D | Read Claude's login token and call Anthropic's undocumented `/api/oauth/usage` endpoint, opt-in | **Rejected after review.** It gives richer, always-live data, but Anthropic's legal and compliance page says third-party developers "may not collect, store, or intermediate Claude.ai credentials or session tokens", and Anthropic "may [enforce] without prior notice". It would put users' paid accounts at risk and look like a credential stealer to marketplace scanners. |
 | E | Extension refreshes OAuth tokens itself (any vendor) | Rejected. Reads credentials (anti-goal), and refresh-token rotation could sign the user out of the CLI. |
 
-**Decided by the user:** a VS Code extension, pinnable, covering Claude Code, Kimi Code and agy; showing subscription, usage and models; published on the Marketplace; **Claude usage through the status-line method, never the login token**.
-**Decided by the designer (open to correction):** "locked" = limit exhausted, with `overage` when paid extra usage covers it (§2, §6.3); the working name; everything in §5–§12.
+**Decided by the user:** a VS Code extension, pinnable, covering Claude Code, Kimi Code and agy; showing subscription, usage and models; published on the Marketplace; **Claude usage through the status-line method, never the login token**; the extension name, **AI Gauge**.
+**Decided by the designer (open to correction):** "locked" = limit exhausted, with `overage` when paid extra usage covers it (§2, §6.3); everything in §5–§12.
 
 ---
 
 ## 5. User experience
 
-### 5.1 Pinned view (Activity Bar → "Agent Quota")
+### 5.1 Pinned view (Activity Bar → "AI Gauge")
 
 ```
-AGENT QUOTA                                   ⟳   updated 2 min ago
+AI GAUGE                                      ⟳   updated 2 min ago
 ──────────────────────────────────────────────────────────────────
 Claude Code                                   Ultra · Max 20x
   5-hour   ░░░░░░░░░░░░   0%   no active window
@@ -208,7 +208,7 @@ Antigravity (agy)                             Google account
 | `waiting` (Claude only) | Connected but no feed yet: "Connected. Send any message in Claude Code to load live usage." Cached numbers are shown meanwhile. |
 | `signed-out` | Kimi/agy: "Not signed in. Run `kimi login` in a terminal." with a button that opens a terminal running that command. Claude: shown when `oauthAccount` is missing ("Sign in to Claude Code"). |
 | `error` | One-line reason plus a **Retry** button. Details go to the Output channel. |
-| `not-installed` | Hidden by default. Setting `agentQuota.showUninstalled` shows it with a link to the tool's install page. |
+| `not-installed` | Hidden by default. Setting `aiGauge.showUninstalled` shows it with a link to the tool's install page. |
 
 ### 5.2 Status bar
 `$(pulse) C 15% · K 33% · A 0%`. Each number is the provider's **highest** used % among its account-wide limits (limits that apply to all models). If any of that provider's models is `locked`, a lock follows the number (`C 15%🔒`), so a model-scoped limit at 100% is never hidden. The whole item takes the colour of the worst severity. The tooltip is a small markdown table with each limit, its reset time and its age. Clicking focuses the pinned view. It can be hidden with a setting.
@@ -216,12 +216,12 @@ Antigravity (agy)                             Google account
 ### 5.3 Commands
 | Command | Title |
 |---|---|
-| `agentQuota.refresh` | Agent Quota: Refresh Now |
-| `agentQuota.focus` | Agent Quota: Show |
-| `agentQuota.claude.connect` | Agent Quota: Connect Claude Code |
-| `agentQuota.claude.disconnect` | Agent Quota: Disconnect Claude Code |
-| `agentQuota.showLogs` | Agent Quota: Show Logs |
-| `agentQuota.openSettings` | Agent Quota: Settings |
+| `aiGauge.refresh` | AI Gauge: Refresh Now |
+| `aiGauge.focus` | AI Gauge: Show |
+| `aiGauge.claude.connect` | AI Gauge: Connect Claude Code |
+| `aiGauge.claude.disconnect` | AI Gauge: Disconnect Claude Code |
+| `aiGauge.showLogs` | AI Gauge: Show Logs |
+| `aiGauge.openSettings` | AI Gauge: Settings |
 
 ---
 
@@ -234,12 +234,12 @@ All providers map to one model (§7.2). Percentages are 0–100, rounded to an i
 #### 6.1.1 The bridge script
 A tiny script that Claude Code runs as its status-line command. Its job is to save what it receives and get out of the way.
 
-- **Location:** `~/.agent-quota/bin/claude-statusline.sh` on Linux and macOS, `claude-statusline.ps1` on Windows *(verify how Claude Code invokes status-line commands on Windows)*. It's a **stable path outside the extension folder**, because the extension folder changes with every update. On activation, the extension rewrites the script if its bundled version differs (compare by content hash).
+- **Location:** `~/.ai-gauge/bin/claude-statusline.sh` on Linux and macOS, `claude-statusline.ps1` on Windows *(verify how Claude Code invokes status-line commands on Windows)*. It's a **stable path outside the extension folder**, because the extension folder changes with every update. On activation, the extension rewrites the script if its bundled version differs (compare by content hash).
 - **Permissions:** directory `0700`, files `0600`, script `0700`. Claude Code executes these files, so no one else may be able to write them.
 - **Behaviour, in order:**
-  1. Read all of stdin to a temp file in `~/.agent-quota/`.
+  1. Read all of stdin to a temp file in `~/.ai-gauge/`.
   2. Copy it to `claude-statusline.json` atomically (write a temp file, then rename). The whole JSON is kept; the script never parses JSON, so it needs no `jq` or Node.
-  3. If a previous status-line command was saved at Connect time (`~/.agent-quota/claude-prev-statusline.json`), run it with the same stdin and pass its stdout through unchanged, so the user's own status line keeps working. Otherwise print nothing, so Claude Code looks exactly as before.
+  3. If a previous status-line command was saved at Connect time (`~/.ai-gauge/claude-prev-statusline.json`), run it with the same stdin and pass its stdout through unchanged, so the user's own status line keeps working. Otherwise print nothing, so Claude Code looks exactly as before.
   4. Delete the temp file. **Always exit 0, and never write to stderr**, even if saving fails. The bridge must never break the user's status line.
 - **Speed:** it must finish in well under 100 ms on its own (excluding the user's previous command). Claude Code cancels an in-flight script when a new trigger arrives.
 - Concurrent Claude Code sessions may overwrite each other's feed. That's fine because the limits are account-wide; last writer wins.
@@ -250,7 +250,7 @@ Writing to Claude Code's settings is the **only** write to a vendor file, and it
 **Connect** (button on the card, or command):
 1. A modal shows exactly what will change: the `statusLine` entry that will be added to `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR/settings.json`). If a status line already exists, the modal says it will keep working and shows its command.
 2. On confirm:
-   - Back up `settings.json` to `~/.agent-quota/backup/settings.<timestamp>.json`.
+   - Back up `settings.json` to `~/.ai-gauge/backup/settings.<timestamp>.json`.
    - Parse it as JSON. If parsing fails, **abort** without writing, and show the manual snippet to paste instead.
    - If a `statusLine` exists, save it whole to `claude-prev-statusline.json`.
    - Set `statusLine = { type: "command", command: "<bridge path>" }`, carrying over the previous entry's other fields (e.g. `padding`, `refreshInterval`). Leave every other key untouched, keep the existing indentation, and write atomically.
@@ -258,7 +258,7 @@ Writing to Claude Code's settings is the **only** write to a vendor file, and it
 
 **Disconnect** (⋯ menu on the card, or command):
 - If `statusLine.command` still points at the bridge, restore the saved previous entry, or remove the key if there was none. Then delete the feed and the saved previous entry.
-- If the user has changed `statusLine` since, **don't touch it**. Tell them it's no longer connected through Agent Quota.
+- If the user has changed `statusLine` since, **don't touch it**. Tell them it's no longer connected through AI Gauge.
 
 **Uninstall:** VS Code gives extensions no reliable uninstall hook that can edit files. So the bridge must keep working, or fail silently, after the extension is gone. The README tells users to Disconnect before uninstalling, and explains how to remove the line by hand.
 
@@ -322,8 +322,8 @@ Writing to Claude Code's settings is the **only** write to a vendor file, and it
 │                                                             │        │       │     │
 │   ┌──────────────────┐   ┌──────────────┐          ┌────────▼───┐ ┌──▼──────┐ ┌▼────────┐
 │   │ ClaudeConnector  │──►│ Bridge script│          │ClaudeProv. │ │KimiProv.│ │AgyProv. │
-│   │ connect/disconn. │   │ ~/.agent-    │          └──┬─────────┘ └──┬──────┘ └┬────────┘
-│   └───────┬──────────┘   │ quota/bin    │   reads:    │       spawn  │    spawn │
+│   │ connect/disconn. │   │ ~/.ai-gauge/ │          └──┬─────────┘ └──┬──────┘ └┬────────┘
+│   └───────┬──────────┘   │ bin          │   reads:    │       spawn  │    spawn │
 │   edits (on click only)  └──────▲───────┘   feed json │    kimi web  │  agy usage│
 │   ~/.claude/settings.json       │ runs it    ~/.claude.json  config  │  agy models
 │                          Claude Code ────────────────►│        .toml │          │
@@ -394,9 +394,9 @@ interface UsageProvider {
 Pure functions (`normalizeClaude`, `mergeClaudeSources`, `normalizeKimi`, `normalizeAgy`, `computeLocks`, `severityOf`, `formatReset`, `mergeStatusLineSetting`) sit apart from I/O so they can be unit-tested against fixtures.
 
 ### 7.3 Refresh lifecycle
-- **Activation:** `onStartupFinished` plus `onView:agentQuota.view`. Activation itself does no I/O beyond `detect()` and the bridge-script version check.
+- **Activation:** `onStartupFinished` plus `onView:aiGauge.view`. Activation itself does no I/O beyond `detect()` and the bridge-script version check.
 - **Claude is event-driven:** watch the feed file and `~/.claude.json`, and re-read on change (debounced 500 ms). There's no polling, because Claude data only changes when Claude Code writes it.
-- **Kimi and agy poll:** every `agentQuota.refreshIntervalMinutes` (default 3, minimum 1).
+- **Kimi and agy poll:** every `aiGauge.refreshIntervalMinutes` (default 3, minimum 1).
 - **Focus-aware:** while the editor window is unfocused, poll ticks are skipped. On regaining focus, refresh if the snapshot is older than the interval.
 - **Manual refresh** bypasses the interval but not the cross-window lock.
 - **`agy models` is cached for 60 min** because the list rarely changes. `agy usage` runs on every refresh.
@@ -429,7 +429,7 @@ Each editor window runs its own extension host. Without coordination, five windo
 | **No outbound network** | The extension makes no HTTP requests except to `127.0.0.1` (Kimi's own process). Enforced by a unit test that fails on any non-loopback request. |
 | **One vendor-file write, user-initiated** | Only `ClaudeConnector` writes, and only to Claude's user `settings.json`, after a confirm modal. It backs up first, writes atomically, preserves all other keys, and can be undone with Disconnect. Every other vendor path is opened read-only. |
 | Least reading | From `config.toml`: only `default_model` and `[models.*]`, with secrets discarded after parsing. From `~/.claude.json`: only `oauthAccount` and `cachedUsageUtilization`. |
-| Bridge integrity | `~/.agent-quota` is `0700`; the script is `0700`, data files `0600`. The script is regenerated from the bundled copy whenever its hash differs. It never runs input as code; the previous command it runs is the one the user had configured. |
+| Bridge integrity | `~/.ai-gauge` is `0700`; the script is `0700`, data files `0600`. The script is regenerated from the bundled copy whenever its hash differs. It never runs input as code; the previous command it runs is the one the user had configured. |
 | Log redaction | The logger scrubs anything matching a bearer/JWT/`sk-` pattern and email addresses before output. |
 | No telemetry | None. Stated in the README. |
 | Child processes | Arguments passed as arrays (no shell). Fixed commands only. Children are tracked and killed on deactivate. |
@@ -462,7 +462,7 @@ Each editor window runs its own extension host. Without coordination, five windo
 | Kill child | SIGTERM → SIGKILL | Same | `taskkill /T /F` |
 
 - **Remote development (SSH/WSL/containers):** set `extensionKind: ["workspace", "ui"]`, so the extension runs where the workspace and the CLIs live, normally the remote. The bridge, feed and Claude files are then on the remote too, which is consistent. Documented in the README.
-- **Settings:** override paths with `agentQuota.claude.configDir`, `agentQuota.kimi.path` and `agentQuota.agy.path`.
+- **Settings:** override paths with `aiGauge.claude.configDir`, `aiGauge.kimi.path` and `aiGauge.agy.path`.
 
 ---
 
@@ -470,14 +470,14 @@ Each editor window runs its own extension host. Without coordination, five windo
 
 | Setting | Default | Notes |
 |---|---|---|
-| `agentQuota.refreshIntervalMinutes` | 3 | Kimi and agy polling; min 1 |
-| `agentQuota.providers.claude.enabled` / `.kimi.enabled` / `.agy.enabled` | true | Still auto-hidden when not installed |
-| `agentQuota.showUninstalled` | false | |
-| `agentQuota.statusBar.enabled` | true | |
-| `agentQuota.thresholds.warning` / `.critical` | 75 / 90 | |
-| `agentQuota.claude.configDir` | `$CLAUDE_CONFIG_DIR` or `~/.claude` | |
-| `agentQuota.kimi.path`, `agentQuota.agy.path` | auto | |
-| `agentQuota.logLevel` | `info` | `off`, `error`, `info`, `debug` |
+| `aiGauge.refreshIntervalMinutes` | 3 | Kimi and agy polling; min 1 |
+| `aiGauge.providers.claude.enabled` / `.kimi.enabled` / `.agy.enabled` | true | Still auto-hidden when not installed |
+| `aiGauge.showUninstalled` | false | |
+| `aiGauge.statusBar.enabled` | true | |
+| `aiGauge.thresholds.warning` / `.critical` | 75 / 90 | |
+| `aiGauge.claude.configDir` | `$CLAUDE_CONFIG_DIR` or `~/.claude` | |
+| `aiGauge.kimi.path`, `aiGauge.agy.path` | auto | |
+| `aiGauge.logLevel` | `info` | `off`, `error`, `info`, `debug` |
 
 Claude connection is **not** a setting. It's the state of Claude's own `settings.json` (§6.1.2), so a workspace can't turn it on.
 
@@ -502,7 +502,7 @@ Claude connection is **not** a setting. It's the state of Claude's own `settings
 - Version follows semver. CHANGELOG.md is updated each release.
 
 ### 12.4 Listing compliance
-- **Name:** a generic brand, with vendors mentioned only descriptively, e.g. *"Agent Quota: usage for Claude Code, Kimi Code & Antigravity"*. **No vendor logos** in the icon, README or UI.
+- **Name:** a generic brand, with vendors mentioned only descriptively, e.g. *"AI Gauge: usage for Claude Code, Kimi Code & Antigravity"*. **No vendor logos** in the icon, README or UI.
 - README includes the disclaimer *"Not affiliated with or endorsed by Anthropic, Moonshot AI, or Google."*
 - Required assets: 128×128 PNG icon (original), README with screenshots, the "What it reads / what it changes" section (§8), Privacy section, the Disconnect-before-uninstall note, LICENSE, CHANGELOG, `repository` link.
 - **Open source the repository**, so users can verify the "no credentials, no network" promise.
@@ -549,7 +549,7 @@ Claude connection is **not** a setting. It's the state of Claude's own `settings
 - Whether a CLI command exposes agy's tier name (§3.3). Ship without it if not.
 
 ## 16. Open items needing the owner
-- Final **extension name** and **publisher ID** (must be unique in both registries).
+- **Publisher ID** (must be unique in both registries). The extension name is decided: **AI Gauge** (package `ai-gauge`). Check that it's free on both registries when the publisher is created.
 - **GitHub repository** location and **license** (MIT recommended).
 
 ## 17. Known limitations (stated in the README)

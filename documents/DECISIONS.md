@@ -342,7 +342,7 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 - **O-2** Publisher ID. It must be the same and available on both registries. **Deferred to Phase 6 (owner, 2026-12-17)**; use a placeholder `publisher` until then.
 - **O-3** Where the GitHub repository lives. §12.4 requires it to be open source.
 - **O-4** License. The spec recommends MIT.
-- **O-5** Sign-off on spec v1.1. Its status is "ready for owner approval".
+- **O-5** Sign-off on spec v1.2. Its status is "ready for owner approval". The owner reconfirmed the name AI Gauge on 2026-12-17.
 
 ### Builder
 - **B-1** Does any agy CLI command expose the tier name? If not, ship without it (§3.3, §15). Never read agy's state files to find out.
@@ -372,3 +372,4 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | 2026-12-17 | Wired the VS Code view, status bar, commands, manifest and integration runner on sample data; VS Code adapters use integration coverage (D-037). | this change |
 | 2026-12-17 | Fixed extension wiring and reduced the zod bundle; CJS extension and integration bundles now use `.cjs` (D-038). | this change |
 | 2026-12-17 | Phase 1 closed out: documented the completed skeleton, real commands and Phase 2 follow-ups. | this change |
+| 2026-12-17 | Owner reconfirmed the name AI Gauge. `documents/spec.md` restored to v1.2, after `be897ee` had re-added v1.1 with the working name "Agent Quota". The two versions differ only in the name. | this change |
