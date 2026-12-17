@@ -11,3 +11,9 @@ export interface Logger {
   debug(msg: string, fields?: LogFields): void;
   setLevel(level: LogLevel): void;
 }
+
+export interface FileReader {
+  readText(path: string, opts?: { signal?: AbortSignal; maxBytes?: number }): Promise<string>;
+  exists(path: string): Promise<boolean>;
+  isExecutable(path: string): Promise<boolean>;
+}

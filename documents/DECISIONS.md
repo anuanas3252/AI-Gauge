@@ -47,6 +47,7 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | D-028 | Marketplace publishing through Trusted Publishing, not a PAT | Proposed |
 | D-029 | `shared/` and `webview/` may type-import `core/types` | Proposed |
 | D-030 | Credential path literals are allowed only in `src/infra/paths.ts` and tests | Proposed |
+| D-031 | A configured binary path is used alone | Proposed |
 
 ## Entry template
 
@@ -270,6 +271,13 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 - **Decision:** The credential-literal lint ban exempts `src/infra/paths.ts` and every `**/*.test.ts` file; it applies everywhere else in `src/**` and `scripts/**`.
 - **Consequences:** Production path literals stay centralised, while tests can prove credential refusal without touching a real home. Both exemptions live in the ESLint config, not in disable comments.
 
+### D-031 A configured binary path is used alone
+- **Status:** Proposed · **Date:** 2026-12-17 · **By:** builder · **Spec:** §10, §11
+- **Context:** A user-configured `aiGauge.<tool>.path` selects the exact executable to run. If it is missing or not executable, silently using another binary would hide the configuration problem and run a tool the user did not select.
+- **Decision:** When a binary path setting is set, resolve only that path. Search `PATH` and the platform fallbacks only when the setting is unset.
+- **Consequences:** A missing configured executable produces an unresolved binary that the caller can report; it never falls through to another installation.
+- **Alternatives:** Silently continuing to `PATH` and fallbacks was rejected because it conceals a broken setting and can execute an unintended binary.
+
 ---
 
 ## Open questions
@@ -300,3 +308,4 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | 2026-12-16 | Root `AGENTS.md` added, pointing agents that auto-load it to `documents/` | this change |
 | 2026-12-17 | Publishing steps updated for the retirement of Azure DevOps global PATs: the Marketplace now uses Trusted Publishing (D-028). Open VSX checked: no extension is named AI Gauge. | this change |
 | 2026-12-17 | ESLint layer and security guards added; `shared/` and `webview/` may type-import `core/types` (D-029), with credential-literal exemptions for `infra/paths` and tests (D-030). | this change |
+| 2026-12-17 | Added central paths, credential-refusing read-only file access and binary lookup; configured binary paths are used alone (D-031). | this change |
