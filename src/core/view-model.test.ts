@@ -177,13 +177,19 @@ describe('buildViewModel', () => {
 
     expect(claude.planText).toBe('Ultra · Max 20x');
     expect(claude.rows.map((row) => row.label)).toEqual(['5-hour', 'Weekly', 'Fable']);
-    expect(claude.rows[0]).toMatchObject({ pctText: '0%', resetText: '', resetExact: '' });
+    expect(claude.rows[0]).toMatchObject({
+      pctText: '0%',
+      resetText: '',
+      resetExact: '',
+      subLabel: 'no active window',
+    });
     expect(claude.rows[1]).toMatchObject({
       pctText: '15%',
       resetText: 'resets Tue 22 Dec, 12:00',
     });
     expect(claude.rows[2]).toMatchObject({
       pctText: '8%',
+      resetText: '',
       subLabel: 'own weekly limit',
       ageText: 'as of 16 h ago',
       dimmed: true,
