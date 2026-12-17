@@ -264,4 +264,19 @@ describe('renderView', () => {
       'From Claude Code · last reply 4 min ago',
     );
   });
+
+  it('renders textual retiring status when the model has an unrelated badge', () => {
+    const { root } = render(
+      makeViewModel({
+        cards: [
+          makeCard({
+            models: [makeModel({ status: 'retiring', badges: ['1M context'] })],
+          }),
+        ],
+      }),
+    );
+
+    expect(root.querySelector('.model .visually-hidden')?.textContent).toBe('retiring');
+    expect(root.querySelector('.model__badge')?.textContent).toBe('1M context');
+  });
 });

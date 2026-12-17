@@ -313,7 +313,7 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 ### D-036 Codicons ship from `@vscode/codicons` in `dist/codicons/`
 - **Status:** Proposed · **Date:** 2026-12-17 · **By:** builder · **Spec:** §7.5, §12.1
 - **Context:** The webview uses codicons for severity and model status. Its stylesheet needs the codicon font under the extension's own content-security-policy source, within the 300,000-byte `dist/` budget.
-- **Decision:** The build copies `codicon.css` and `codicon.ttf` from `@vscode/codicons` side by side into `dist/codicons/`. They are bundled assets, not a runtime import. The measured `dist/` total is 193,092 bytes (budget 300,000). The codicon CSS is 38,876 bytes and the font is 149,508 bytes, for a combined codicon cost of 188,384 bytes.
+- **Decision:** The build copies `codicon.css` and `codicon.ttf` from `@vscode/codicons` side by side into `dist/codicons/`. They are bundled assets, not a runtime import. The measured `dist/` total is 193,220 bytes (budget 300,000). The codicon CSS is 38,876 bytes and the font is 149,508 bytes, for a combined codicon cost of 188,384 bytes.
 - **Consequences:** The CSS's relative font URL resolves locally with no remote resource or extra runtime dependency. The copied assets count toward the bundle-size gate.
 - **Alternatives:** Importing the package into the JavaScript bundle was rejected because these are static CSS and font assets. Drawing substitute icons was rejected because it would duplicate the codicon set and add maintenance without reducing the asset requirement.
 

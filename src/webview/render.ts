@@ -114,9 +114,7 @@ function renderModel(model: ModelView): HTMLLIElement {
   }
   if (model.statusText !== undefined) {
     item.append(element('span', 'model__status', model.statusText));
-  } else if (model.status === 'available') {
-    item.append(element('span', 'visually-hidden', 'available'));
-  } else if (model.badges.length === 0) {
+  } else {
     item.append(element('span', 'visually-hidden', model.status));
   }
   for (const badge of model.badges) {
