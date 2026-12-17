@@ -39,8 +39,9 @@ beforeEach(async () => {
   tempHome = await realpath(createdHome);
   paths = createPaths({ home: tempHome, platform: process.platform });
   files = createFileReader({
-    isBanned: (path) => paths.isBanned(path),
+    isBanned: (path, roots) => paths.isBanned(path, roots),
     platform: process.platform,
+    credentialRoots: paths.credentialRoots,
   });
   [claudeFixture, agyUsageFixture, agyModelsFixture] = await Promise.all([
     readFile('test/fixtures/claude/claude-json.handwritten.json', 'utf8'),

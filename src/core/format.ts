@@ -74,7 +74,12 @@ export function formatReset(resetsAt: string, ctx: FormatContext): { text: strin
 }
 
 export function formatAge(iso: string, now: Date): string {
-  const ageMs = now.getTime() - Date.parse(iso);
+  const fetchedMs = Date.parse(iso);
+  if (!Number.isFinite(fetchedMs)) {
+    return 'age unknown';
+  }
+
+  const ageMs = now.getTime() - fetchedMs;
   if (ageMs < MINUTE_MS) {
     return 'just now';
   }

@@ -6,12 +6,19 @@ export interface PathEnv {
   readonly claudeConfigDir?: string;
 }
 
+export interface CredentialRoots {
+  readonly home: string;
+  readonly defaultClaudeDir: string;
+  readonly claudeConfigDir?: string;
+}
+
 export interface Paths {
   readonly claudeDir: string;
   readonly claudeJson: string;
   readonly kimiBinFallback: string;
   readonly agyBinFallbacks: readonly string[];
-  isBanned(path: string): boolean;
+  readonly credentialRoots: CredentialRoots;
+  isBanned(path: string, roots?: CredentialRoots): boolean;
 }
 
 export function createPaths(env: PathEnv): Paths {
@@ -31,23 +38,29 @@ export function createPaths(env: PathEnv): Paths {
     const resolved = pathApi.resolve(candidate);
     return ignoreCase ? resolved.toLowerCase() : resolved;
   };
-  const claudeCredentials = [
-    pathApi.join(env.home, '.claude', '.credentials.json'),
-    pathApi.join(claudeDir, '.credentials.json'),
-  ].map(normalize);
-  const kimiCredentials = normalize(pathApi.join(env.home, '.kimi-code', 'credentials'));
+  const credentialRoots: CredentialRoots = {
+    home: env.home,
+    defaultClaudeDir: pathApi.join(env.home, '.claude'),
+    ...(env.claudeConfigDir === undefined ? {} : { claudeConfigDir: env.claudeConfigDir }),
+  };
 
   return {
     claudeDir,
     claudeJson,
     kimiBinFallback: pathApi.join(env.home, '.kimi-code', 'bin', 'kimi'),
     agyBinFallbacks,
-    isBanned: (candidate: string): boolean => {
+    credentialRoots,
+    isBanned: (candidate: string, roots = credentialRoots): boolean => {
       const normalized = normalize(candidate);
+      const claudeCredentials = [
+        pathApi.join(roots.defaultClaudeDir, '.credentials.json'),
+        pathApi.join(roots.claudeConfigDir ?? roots.defaultClaudeDir, '.credentials.json'),
+      ].map(normalize);
       if (claudeCredentials.includes(normalized)) {
         return true;
       }
 
+      const kimiCredentials = normalize(pathApi.join(roots.home, '.kimi-code', 'credentials'));
       const relative = pathApi.relative(kimiCredentials, normalized);
       return (
         relative === '' ||

@@ -70,8 +70,9 @@ async function main(): Promise<void> {
     claudeConfigDir: process.env['CLAUDE_CONFIG_DIR'],
   });
   const files = createFileReader({
-    isBanned: (path) => paths.isBanned(path),
+    isBanned: (path, roots) => paths.isBanned(path, roots),
     platform: process.platform,
+    credentialRoots: paths.credentialRoots,
   });
   const logger = createLogger(discardLogLine, { level: 'off', clock: systemClock });
   const runner = createProcessRunner({ logger, platform: process.platform });

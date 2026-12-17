@@ -69,6 +69,10 @@ describe('formatReset', () => {
 });
 
 describe('formatAge', () => {
+  it('reports an unknown age for unparseable input', () => {
+    expect(formatAge('not a date', NOW)).toBe('age unknown');
+  });
+
   it('shows just now under 60 seconds', () => {
     expect(formatAge('2026-12-17T07:59:30Z', NOW)).toBe('just now');
   });

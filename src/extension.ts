@@ -30,15 +30,21 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
       clock: systemClock,
     },
   );
-  const readCurrentConfig = (): GaugeConfig =>
-    readConfig(
+  const readCurrentConfig = (): GaugeConfig => {
+    const warnings: string[] = [];
+    const nextConfig = readConfig(
       (key) => vscode.workspace.getConfiguration('aiGauge').get<unknown>(key),
       (message) => {
-        logger.info(message);
+        warnings.push(message);
       },
     );
+    logger.setLevel(nextConfig.logLevel);
+    for (const warning of warnings) {
+      logger.info(warning);
+    }
+    return nextConfig;
+  };
   let config = readCurrentConfig();
-  logger.setLevel(config.logLevel);
 
   const snapshots = sampleSnapshots(systemClock.now());
   const statusBar = new GaugeStatusBar();
@@ -91,7 +97,6 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration('aiGauge')) {
         config = readCurrentConfig();
-        logger.setLevel(config.logLevel);
         render();
       }
     }),

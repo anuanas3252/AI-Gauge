@@ -134,6 +134,16 @@ describe('buildStatusBar', () => {
     expect(buildStatusBar([snapshot], CTX)?.severity).toBe('warning');
   });
 
+  it('uses explicit unknown fallbacks for malformed tooltip timestamps', () => {
+    const snapshot = makeSnapshot('claude', {
+      limits: [makeLimit({ asOf: 'not a date', resetsAt: 'not a date' })],
+    });
+
+    expect(buildStatusBar([snapshot], CTX)?.tooltipMarkdown).toContain(
+      '| Claude Code · Weekly | 15% | reset time unknown | age unknown |',
+    );
+  });
+
   it('tooltip has one row per limit with reset and age, and escapes pipes', () => {
     const snapshot = makeSnapshot('claude', {
       fetchedAt: '2026-12-17T07:56:00Z',

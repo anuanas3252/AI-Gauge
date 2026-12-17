@@ -334,6 +334,40 @@ describe('buildViewModel', () => {
     );
   });
 
+  it('uses explicit unknown fallbacks for malformed snapshot and row timestamps', () => {
+    const viewModel = buildViewModel(
+      [
+        makeSnapshot('claude', {
+          state: 'stale',
+          fetchedAt: 'not a date',
+          limits: [
+            makeLimit({
+              asOf: 'not a date',
+              resetsAt: 'not a date',
+            }),
+          ],
+          models: [makeModel({ status: 'locked', unlocksAt: 'not a date' })],
+        }),
+      ],
+      CTX,
+    );
+    const card = viewModel.cards[0];
+
+    expect(viewModel.updatedText).toBeUndefined();
+    expect(card?.banner).toEqual({
+      kind: 'warning',
+      text: 'Last updated age unknown. Updates when you use Claude Code.',
+    });
+    expect(card?.footer).toBe('From Claude Code · last reply age unknown');
+    expect(card?.rows[0]).toMatchObject({
+      ageText: 'as of age unknown',
+      resetText: 'resets reset time unknown',
+      resetExact: '',
+    });
+    expect(card?.models[0]?.statusText).toBe('unlocks reset time unknown');
+    expect(JSON.stringify(viewModel)).not.toContain('NaN');
+  });
+
   it('keeps account identity only in accountTooltip', () => {
     const card = onlyCard(makeSnapshot('claude', { account: { label: 'user@example.com' } }));
     const occurrences = JSON.stringify(card).split('user@example.com').length - 1;

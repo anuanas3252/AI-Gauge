@@ -39,6 +39,20 @@ describe('createPaths', () => {
     expect(paths.isBanned('/h/.claude/x/../.credentials.json')).toBe(true);
   });
 
+  it('builds ban targets from canonicalised credential roots', () => {
+    const paths = createPaths({ home: '/home-link', platform: 'linux' });
+    const roots = {
+      home: '/real-home',
+      defaultClaudeDir: '/real-default-claude',
+      claudeConfigDir: '/real-custom-claude',
+    };
+
+    expect(paths.isBanned('/real-default-claude/.credentials.json', roots)).toBe(true);
+    expect(paths.isBanned('/real-custom-claude/.credentials.json', roots)).toBe(true);
+    expect(paths.isBanned('/real-home/.kimi-code/credentials/token.json', roots)).toBe(true);
+    expect(paths.isBanned('/real-custom-claude/settings.json', roots)).toBe(false);
+  });
+
   it('ignores case on darwin and win32 only', () => {
     const candidate = '/h/.claude/.CREDENTIALS.json';
 
