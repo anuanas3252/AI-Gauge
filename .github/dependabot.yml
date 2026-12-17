@@ -4,6 +4,29 @@ updates:
     directory: '/'
     schedule:
       interval: weekly
+    # Upgrades held back on purpose (MEMORY "Environment & tooling gotchas"). Remove a rule
+    # when its reason goes away, for example when the engines.vscode floor rises.
+    ignore:
+      # Must equal engines.vscode (1.90): vsce refuses to package with newer types.
+      - dependency-name: '@types/vscode'
+      # VS Code 1.90 runs extensions on Node 20.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # Vitest 5 needs @types/node 22 or later, above the Node 20 floor.
+      - dependency-name: 'vitest'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@vitest/coverage-v8'
+        update-types: ['version-update:semver-major']
+      # VS Code 1.90's Electron can't require() mocha 12; @vscode/test-cli 0.0.16 depends on it.
+      - dependency-name: '@vscode/test-cli'
+      - dependency-name: 'mocha'
+        update-types: ['version-update:semver-major']
+      # @vscode/test-electron 4 needs Node 24.5 or later; CI runs Node 22.
+      - dependency-name: '@vscode/test-electron'
+        update-types: ['version-update:semver-major']
+      # typescript-eslint doesn't support TypeScript 7 yet.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: '/'
     schedule:
