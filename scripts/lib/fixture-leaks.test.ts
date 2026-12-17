@@ -40,6 +40,24 @@ describe('findFixtureLeaks', () => {
     expect(findFixtureLeaks(text)).toEqual([]);
   });
 
+  it('flags trailing content after a redacted bearer value', () => {
+    expect(findFixtureLeaks('Bearer [REDACTED]private')).toEqual([{ line: 1, kind: 'bearer' }]);
+  });
+
+  it('flags a near-placeholder identity value', () => {
+    expect(findFixtureLeaks('"emailAddress": "user@exampleXcom"')).toContainEqual({
+      line: 1,
+      kind: 'identity-field',
+    });
+  });
+
+  it.each(['user@exampleX.com', 'user@example.com.evil'])(
+    'flags the near-placeholder email %s',
+    (email) => {
+      expect(findFixtureLeaks(email)).toEqual([{ line: 1, kind: 'email' }]);
+    },
+  );
+
   it('flags account and user identifiers with any value', () => {
     const text = '"accountUuid": null\n"organizationUuid": "id"\n"userID": 42';
 
