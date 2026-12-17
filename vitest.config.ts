@@ -7,7 +7,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['**/*.test.ts'],
+      exclude: [
+        '**/*.test.ts',
+        'src/extension.ts',
+        'src/host/view-provider.ts',
+        'src/host/status-bar.ts',
+        'src/host/commands.ts',
+        'src/webview/main.ts',
+      ],
       thresholds: {
         lines: 80,
         branches: 75,

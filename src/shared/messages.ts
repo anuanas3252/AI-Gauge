@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import type { ViewModel } from './view-model';
 
 export const viewToHostSchema = z.discriminatedUnion('type', [

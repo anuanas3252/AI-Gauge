@@ -17,7 +17,7 @@ Last updated: 2026-12-16
 | Script | What it does |
 |---|---|
 | `npm ci` | Installs exactly what's in `package-lock.json` |
-| `npm run build` | Production esbuild bundle: `dist/extension.js` and `dist/webview.js` |
+| `npm run build` | Production esbuild bundle: `dist/extension.cjs` and `dist/webview.js` |
 | `npm run watch` | esbuild watch mode with sourcemaps, for development |
 | `npm run typecheck` | `tsc --noEmit` for the extension, webview and test configs |
 | `npm run lint` | ESLint with `--max-warnings 0`, plus `shellcheck` on `resources/bridge/*.sh` |

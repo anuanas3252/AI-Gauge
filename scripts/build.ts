@@ -1,4 +1,4 @@
-import { copyFile, mkdir } from 'node:fs/promises';
+import { copyFile, mkdir, rm } from 'node:fs/promises';
 import { build, context } from 'esbuild';
 import type { BuildOptions } from 'esbuild';
 
@@ -12,7 +12,7 @@ const extensionOptions: BuildOptions = {
   ...mode,
   entryPoints: ['src/extension.ts'],
   bundle: true,
-  outfile: 'dist/extension.js',
+  outfile: 'dist/extension.cjs',
   platform: 'node',
   format: 'cjs',
   target: 'node20',
@@ -31,6 +31,7 @@ const webviewOptions: BuildOptions = {
 
 const codiconSource = 'node_modules/@vscode/codicons/dist';
 const codiconTarget = 'dist/codicons';
+await rm('dist', { recursive: true, force: true });
 await mkdir(codiconTarget, { recursive: true });
 await Promise.all(
   ['codicon.css', 'codicon.ttf'].map((file) =>

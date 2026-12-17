@@ -8,7 +8,7 @@ it('accepts the allowlisted files', () => {
       'README.md',
       'CHANGELOG.md',
       'LICENSE',
-      'dist/extension.js',
+      'dist/extension.cjs',
       'media/view.css',
     ]),
   ).toEqual([]);
@@ -16,7 +16,7 @@ it('accepts the allowlisted files', () => {
 
 it.each([
   'src/extension.ts',
-  'dist/extension.js.map',
+  'dist/extension.cjs.map',
   '.env',
   'test/fixtures/agy/usage.json',
   'node_modules/zod/index.js',

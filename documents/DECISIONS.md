@@ -53,6 +53,8 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | D-034 | Status-bar severity | Proposed |
 | D-035 | The host sends a display-ready view model | Proposed |
 | D-036 | Codicons ship from `@vscode/codicons` in `dist/codicons/` | Proposed |
+| D-037 | VS Code adapter files are covered by integration (G7), not unit coverage | Proposed |
+| D-038 | CJS bundles use the `.cjs` extension | Proposed |
 
 ## Entry template
 
@@ -313,9 +315,23 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 ### D-036 Codicons ship from `@vscode/codicons` in `dist/codicons/`
 - **Status:** Proposed · **Date:** 2026-12-17 · **By:** builder · **Spec:** §7.5, §12.1
 - **Context:** The webview uses codicons for severity and model status. Its stylesheet needs the codicon font under the extension's own content-security-policy source, within the 300,000-byte `dist/` budget.
-- **Decision:** The build copies `codicon.css` and `codicon.ttf` from `@vscode/codicons` side by side into `dist/codicons/`. They are bundled assets, not a runtime import. The measured `dist/` total is 193,220 bytes (budget 300,000). The codicon CSS is 38,876 bytes and the font is 149,508 bytes, for a combined codicon cost of 188,384 bytes.
+- **Decision:** The build copies `codicon.css` and `codicon.ttf` from `@vscode/codicons` side by side into `dist/codicons/`. They are bundled assets, not a runtime import. The measured `dist/` total is 279,619 bytes (budget 300,000). The codicon CSS is 38,876 bytes and the font is 149,508 bytes, for a combined codicon cost of 188,384 bytes.
 - **Consequences:** The CSS's relative font URL resolves locally with no remote resource or extra runtime dependency. The copied assets count toward the bundle-size gate.
 - **Alternatives:** Importing the package into the JavaScript bundle was rejected because these are static CSS and font assets. Drawing substitute icons was rejected because it would duplicate the codicon set and add maintenance without reducing the asset requirement.
+
+### D-037 VS Code adapter files are covered by integration (G7), not unit coverage
+- **Status:** Proposed · **Date:** 2026-12-17 · **By:** builder · **Spec:** §13
+- **Context:** The extension entry point and the view, status-bar and command adapters wire tested modules to live VS Code APIs. Mocking those APIs for unit coverage would not verify activation, command registration, webview HTML or the status bar in an extension host.
+- **Decision:** Exclude `src/extension.ts`, `src/host/view-provider.ts`, `src/host/status-bar.ts`, `src/host/commands.ts` and `src/webview/main.ts` from unit coverage. Cover the adapters with the G7 integration suite, keep them thin, and leave testable logic in the already-tested modules.
+- **Consequences:** Unit coverage measures the pure and infrastructure logic without counting VS Code composition code. The integration suite is required to verify the wiring end to end.
+- **Alternatives:** Mocking VS Code in unit tests was rejected because it duplicates the API surface without exercising the real extension host. Lowering the coverage thresholds was rejected because the tested modules retain their existing gates.
+
+### D-038 CJS bundles use the `.cjs` extension
+- **Status:** Proposed · **Date:** 2026-12-17 · **By:** builder · **Spec:** §12.1, §13
+- **Context:** `package.json` sets `type: module`, so Node treats a `.js` file as ESM even when esbuild emits CJS. VS Code 1.90 and Mocha load the extension and integration bundles with `require`, which fails for those `.js` files.
+- **Decision:** Emit the extension as `dist/extension.cjs` and integration tests as `out/integration/*.test.cjs`. Point `package.json`'s `main`, the integration runner glob and related development references at those filenames.
+- **Consequences:** The package remains ESM for scripts and configuration while the extension host and Mocha can require their CJS bundles. The webview remains a browser IIFE bundle named `dist/webview.js`.
+- **Alternatives:** Dropping `type: module` was rejected because it breaks the scripts' top-level `await` and Vitest's ESM config loading.
 
 ---
 
@@ -353,3 +369,5 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | 2026-12-17 | Added provider metadata and the status-bar model; locks force critical severity and fully covered overage counts as warning (D-034). | this change |
 | 2026-12-17 | Added the display-ready view model and sample snapshots; the host re-posts visible views every 60 seconds (D-035). | this change |
 | 2026-12-17 | Added the accessible webview renderer and copied codicon CSS and font assets into `dist/codicons/` (D-036). | this change |
+| 2026-12-17 | Wired the VS Code view, status bar, commands, manifest and integration runner on sample data; VS Code adapters use integration coverage (D-037). | this change |
+| 2026-12-17 | Fixed extension wiring and reduced the zod bundle; CJS extension and integration bundles now use `.cjs` (D-038). | this change |
