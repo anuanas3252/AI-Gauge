@@ -10,7 +10,7 @@ This file holds facts that stay true across sessions and that no single file sta
 
 ## Current state (last updated 2026-12-17)
 
-- **Phase:** Phase 1 is done: the pinned view and status bar run on clearly labelled sample data, with settings, logs, tests, quality gates and a read-only probe. Phase 2 (agy) is next.
+- **Phase:** Phase 1 is done: the pinned view and status bar run on clearly labelled sample data, with settings, logs, tests, quality gates and a read-only probe. Phase 2 (agy) is next. The owner's checks passed on 2026-12-17: the manual UI check (F5, all four themes, Tab order) and the probe, which captured `test/fixtures/claude/claude-json.json` and `test/fixtures/agy/{usage.json,models.txt}`.
 - **Spec:** v1.2, status "ready for owner approval" (O-5). The owner reconfirmed the name AI Gauge on 2026-12-17.
 - **CI:** First hosted run on 2026-12-17 (PR #1): ubuntu, macOS, integration and package passed. Windows failed `format:check` on CRLF checkouts, now fixed by `.gitattributes` (D-039); Windows lint and tests had not run yet at that point. CI runs only on PRs into `main` and pushes to `main` (owner, 2026-12-17). CodeQL waits on O-3.
 - **Phase 2 testing:** The G5 fs and network spies over a full refresh arrive with the first provider. The integration test "no child process during activation" also arrives in Phase 2, the first phase that spawns. Because the extension activates on `onStartupFinished`, an integration spy can't observe activation from mocha code, so that G7 test needs a Phase 2 design.
@@ -63,7 +63,7 @@ This file holds facts that stay true across sessions and that no single file sta
 
 Verified on Linux on 2026-12-16 unless marked *(docs)*.
 
-- **Versions:** Claude Code 2.1.348, Kimi Code 2.10.0, agy 1.5.31.
+- **Versions:** Claude Code 2.1.348, Kimi Code 2.10.0, agy 1.5.31 (1.5.32 by 2026-12-17).
 - **Plans on the fixture machine:**
   - Claude Max 20x (`planDisplayName: "Ultra"`, `organizationType: "claude_max"`, tier `default_claude_max_20x`).
   - Kimi Max.
@@ -79,7 +79,7 @@ Verified on Linux on 2026-12-16 unless marked *(docs)*.
   - Kimi refreshes its own login, under its own lock.
   - `limit7d` is absent on the Max plan.
   - `display_name` carries vendor notes ("Retiring Dec 18", "2x Usage Cost").
-- **agy:** `agy usage --json` is stable JSON. `agy models` is text only, with noise lines. No CLI command has been found that exposes the tier name (B-1).
+- **agy:** `agy usage --json` is stable JSON. `agy models` is text only, with noise lines. No CLI command has been found that exposes the tier name (B-1). On 2026-12-17 one `agy usage --json` run exited non-zero and every later run passed, so Phase 2 must treat a failed run as a failed refresh: keep the last good snapshot and mark it stale (AGENTS §6), never show zero. The agy JSON envelope's `conversation_id` was empty for `usage`.
 - Unit conversions are in AGENTS §4.
 
 ## Not yet verified (treat as assumptions)
