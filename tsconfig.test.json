@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.extension.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src/**/*.test.ts", "test/**/*.ts", "scripts/**/*.ts", "vitest.config.ts"],
+  "exclude": []
+}

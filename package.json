@@ -1,0 +1,52 @@
+{
+  "name": "ai-gauge",
+  "displayName": "AI Gauge",
+  "publisher": "ai-gauge-placeholder",
+  "license": "MIT",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Plan usage, limits and model availability for Claude Code, Kimi Code and Antigravity.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/anuanas3252/AI-Gauge"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace",
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:aiGauge.view"
+  ],
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "pricing": "Free",
+  "contributes": {},
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "watch": "tsx scripts/build.ts --watch",
+    "typecheck": "tsc -p tsconfig.extension.json && tsc -p tsconfig.webview.json && tsc -p tsconfig.test.json",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "check:size": "tsx scripts/check-size.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/vscode": "1.90.0",
+    "@vitest/coverage-v8": "^4.1.12",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0",
+    "vitest": "^4.1.12"
+  }
+}
