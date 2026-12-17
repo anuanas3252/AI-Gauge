@@ -25,8 +25,22 @@ it.each([
   ['src/host/a.ts', "import { spawn } from 'node:child_process';"],
   ['src/webview/a.ts', "import { severityOf } from '../core/severity';"],
   ['src/shared/a.ts', "import { createFileReader } from '../infra/fs';"],
+  ['src/webview/a.ts', "import { activate } from '../extension.ts';"],
+  ['src/webview/a.ts', "import { activate } from '../extension.js';"],
+  ['src/shared/a.ts', "import { activate } from '../extension.ts';"],
+  ['src/shared/a.ts', "import { activate } from '../extension.js';"],
 ])('rejects a cross-layer import in %s', async (file, code) => {
   expect(await lint(file, code)).toContain('@typescript-eslint/no-restricted-imports');
+});
+
+it.each([
+  ['src/host/a.ts', "const cp = require('child_process');"],
+  ['src/host/a.ts', "void import('node:child_process');"],
+  ['src/core/a.ts', "const vscode = require('vscode');"],
+  ['src/core/a.ts', "const fs = require('node:fs');"],
+  ['src/core/a.ts', "void import('../infra/fs');"],
+])('rejects a restricted require or dynamic import in %s', async (file, code) => {
+  expect(await lint(file, code)).toContain('no-restricted-syntax');
 });
 
 it.each([
@@ -40,6 +54,19 @@ it.each([
   ['src/core/a.ts', "console.log('x');"],
   ['src/core/a.ts', 'export default 1;'],
   ['src/core/a.test.ts', "it.only('x', () => {});"],
+  ['src/host/a.ts', "globalThis.fetch('https://example.com');"],
+  ['src/host/a.ts', 'window.XMLHttpRequest();'],
+  ['src/host/a.ts', "self.WebSocket('wss://example.com');"],
+  ['src/core/a.ts', "globalThis.console.log('x');"],
+  ['src/infra/process.ts', "cp['execSync']('a');"],
+  ['src/webview/a.ts', "el['innerHTML'] = x;"],
+  ['src/webview/a.ts', "el['insertAdjacentHTML']('beforeend', x);"],
+  ['src/webview/a.ts', "document['write'](x);"],
+  ['src/core/a.ts', "globalThis.eval('x');"],
+  ['src/core/a.ts', "new globalThis.Function('return 1');"],
+  ['src/host/a.ts', 'const p = `.credentials\\u002ejson`;'],
+  ['src/infra/paths.ts', 'el.innerHTML = x;'],
+  ['src/core/a.test.ts', "eval('x');"],
 ])('rejects a banned pattern in %s', async (file, code) => {
   expect((await lint(file, code)).length).toBeGreaterThan(0);
 });
