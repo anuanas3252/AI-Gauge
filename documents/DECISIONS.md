@@ -51,6 +51,7 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | D-032 | The Phase 1 probe covers the Claude cache and agy only | Proposed |
 | D-033 | Display never rounds up to 100% | Proposed |
 | D-034 | Status-bar severity | Proposed |
+| D-035 | The host sends a display-ready view model | Proposed |
 
 ## Entry template
 
@@ -301,6 +302,13 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 - **Decision:** A locked model forces `critical`. An account-wide active limit at or above 100% counts as `warning` when every applicable model is on `overage`; otherwise its percentage determines severity normally.
 - **Consequences:** Model locks remain visible through both the lock icon and critical severity, while fully covered exhaustion does not present usable models as critically blocked.
 
+### D-035 The host sends a display-ready view model
+- **Status:** Proposed · **Date:** 2026-12-17 · **By:** builder · **Spec:** §5.1, §7.5
+- **Context:** Relative ages and reset times change while the view is open. The webview needs one rendering contract without taking on domain formatting or runtime core dependencies.
+- **Decision:** The host uses `core/` to build a display-ready `ViewModel` and sends it as `{type:'snapshot', data}`. The webview sends `{type:'ready'}` when it can receive snapshots, and the host re-posts the view model every 60 seconds while the view is visible.
+- **Consequences:** The webview never formats usage data, so the formatters stay in `core/`. Re-posting keeps relative times current without a webview timer.
+- **Alternatives:** Sending raw snapshots for the webview to format was rejected because it would duplicate or bundle core formatting in the browser. Posting only on snapshot changes was rejected because relative times would become stale between refreshes.
+
 ---
 
 ## Open questions
@@ -335,3 +343,4 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | 2026-12-17 | Added read-only probe and fixture redaction tooling; Phase 1 covers the Claude cache and agy only (D-032). | this change |
 | 2026-12-17 | Added core domain types, limit reset handling, severity and display formatting; display never rounds up to 100% (D-033). | this change |
 | 2026-12-17 | Added provider metadata and the status-bar model; locks force critical severity and fully covered overage counts as warning (D-034). | this change |
+| 2026-12-17 | Added the display-ready view model and sample snapshots; the host re-posts visible views every 60 seconds (D-035). | this change |
