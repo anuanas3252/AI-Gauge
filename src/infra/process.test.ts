@@ -3,10 +3,13 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createChildProcessMock, spawnedChildren } from '../../test/fakes/child-process-spy';
 import { createLogger } from './logger';
 import type { Clock, ProcessRunner, RunOptions, RunResult } from './ports';
 import { createProcessRunner } from './process';
+
+vi.mock('node:child_process', (importOriginal) => createChildProcessMock(importOriginal));
 
 const fakeCli = fileURLToPath(new URL('../../test/fakes/fake-cli.mjs', import.meta.url));
 const clock: Clock = {
@@ -65,6 +68,7 @@ async function waitForExit(pid: number): Promise<void> {
 
 beforeEach(() => {
   lines = [];
+  spawnedChildren.length = 0;
   runner = makeRunner();
 });
 
@@ -119,6 +123,36 @@ describe('createProcessRunner', () => {
         kind: 'timeout',
       });
       expect(runner.liveCount()).toBe(0);
+    },
+  );
+
+  it.runIf(process.platform !== 'win32')(
+    'preserves the timeout result and continues killing after a termination error',
+    async () => {
+      runner = makeRunner(100);
+      const running = runFake(['hang-ignore-term'], { timeoutMs: 200 });
+      const child = spawnedChildren[0];
+      if (child === undefined) {
+        throw new Error('The child process was not observed');
+      }
+      const pid = child.pid;
+      if (pid === undefined) {
+        throw new Error('The child process has no pid');
+      }
+
+      try {
+        await delay(225);
+        child.emit('error', new Error('Simulated kill failure'));
+
+        await expect(running).resolves.toEqual({ kind: 'timeout' });
+        expect(runner.liveCount()).toBe(0);
+      } finally {
+        if (isAlive(pid)) {
+          process.kill(pid, 'SIGKILL');
+        }
+        await running;
+        await waitForExit(pid);
+      }
     },
   );
 

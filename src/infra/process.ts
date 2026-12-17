@@ -164,7 +164,9 @@ export function createProcessRunner(deps: {
         onOutput(stderrChunks, chunk);
       });
       child.once('error', (error) => {
-        finish({ kind: 'spawn-error', message: errorMessage(error) });
+        if (outcome === undefined) {
+          finish({ kind: 'spawn-error', message: errorMessage(error) });
+        }
       });
       child.once('close', (code, signal) => {
         finish(
