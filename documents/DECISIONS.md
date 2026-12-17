@@ -50,6 +50,7 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | D-031 | A configured binary path is used alone | Proposed |
 | D-032 | The Phase 1 probe covers the Claude cache and agy only | Proposed |
 | D-033 | Display never rounds up to 100% | Proposed |
+| D-034 | Status-bar severity | Proposed |
 
 ## Entry template
 
@@ -294,6 +295,12 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 - **Consequences:** A value such as 99.6% displays as `99%`, preserving the visual distinction between nearly exhausted and exhausted limits. The precise domain value remains unchanged.
 - **Alternatives:** Ordinary rounding for every value was rejected because it can display 100% while the underlying usage is still below 100%.
 
+### D-034 Status-bar severity
+- **Status:** Proposed · **Date:** 2026-12-17 · **By:** builder · **Spec:** §5.2, §6.3
+- **Context:** The status bar takes the worst severity across providers, while paid extra usage can keep models usable at an exhausted limit.
+- **Decision:** A locked model forces `critical`. An account-wide active limit at or above 100% counts as `warning` when every applicable model is on `overage`; otherwise its percentage determines severity normally.
+- **Consequences:** Model locks remain visible through both the lock icon and critical severity, while fully covered exhaustion does not present usable models as critically blocked.
+
 ---
 
 ## Open questions
@@ -327,3 +334,4 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | 2026-12-17 | Added central paths, credential-refusing read-only file access and binary lookup; configured binary paths are used alone (D-031). | this change |
 | 2026-12-17 | Added read-only probe and fixture redaction tooling; Phase 1 covers the Claude cache and agy only (D-032). | this change |
 | 2026-12-17 | Added core domain types, limit reset handling, severity and display formatting; display never rounds up to 100% (D-033). | this change |
+| 2026-12-17 | Added provider metadata and the status-bar model; locks force critical severity and fully covered overage counts as warning (D-034). | this change |
