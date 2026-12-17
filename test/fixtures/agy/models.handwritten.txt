@@ -1,0 +1,6 @@
+Fetching available models...
+
+gemini-4-hydrogen-low	Gemini 4 Hydrogen (low)
+gemini-4-hydrogen-medium	Gemini 4 Hydrogen (medium)
+gemini-4-hydrogen-high	Gemini 4 Hydrogen (high)
+gemini-4-hydrogen-xhigh	Gemini 4 Hydrogen (xhigh)

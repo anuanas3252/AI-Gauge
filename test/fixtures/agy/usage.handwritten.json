@@ -1,0 +1,37 @@
+{
+  "command": {
+    "data": {
+      "groups": [
+        {
+          "name": "Gemini Models",
+          "description": "Models within this group: Gemini 4 Hydrogen",
+          "buckets": [
+            {
+              "id": "gemini-weekly",
+              "name": "Weekly Limit Remaining",
+              "window": "weekly",
+              "remaining_fraction": 1,
+              "reset_time": "2026-12-23T07:38:39Z"
+            },
+            {
+              "id": "gemini-5h",
+              "name": "Five Hour Limit Remaining",
+              "window": "5h",
+              "remaining_fraction": 1,
+              "reset_time": "2026-12-16T12:38:39Z"
+            }
+          ]
+        },
+        {
+          "name": "Second Group",
+          "buckets": [
+            {
+              "id": "second-weekly",
+              "remaining_fraction": 0.25
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
