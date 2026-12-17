@@ -4,7 +4,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-There's no code yet. The repo holds the design (`documents/spec.md`) and the project docs listed below. The next step is Phase 1 of spec §14, the skeleton. Until then there are no build, lint or test commands. `documents/WORKFLOWS.md` §2 lists the npm script names Phase 1 must create; use those once they exist, including how to run a single test (§4).
+Phase 1 is done: the extension has a pinned view and status bar running on clearly labelled sample data, with settings, logs, tests and quality gates. Phase 2 (agy) is next.
+
+Use the real commands in `package.json`:
+
+```sh
+npm run build
+npm test
+npm run test:integration
+npm run lint
+npm run typecheck
+npm run format:check
+npm run check
+npm run package
+npm run check:vsix
+npm run check:size
+npm run check:fixtures
+npm run probe
+```
+
+Run one test file with `npm test -- path/to/file.test.ts`, or filter tests by name with `npm test -- -t "name"`. See `documents/WORKFLOWS.md` for the full development and testing workflow.
 
 What's being built: a VS Code / Cursor extension that shows plan, usage against limits and model availability for Claude Code, Kimi Code CLI and Antigravity CLI (`agy`). It has a pinned Activity Bar view and a status bar item. The extension is called **AI Gauge** (package `ai-gauge`, command and setting prefix `aiGauge.*`), and the repo is AI-Gauge.
 

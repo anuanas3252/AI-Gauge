@@ -371,3 +371,4 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | 2026-12-17 | Added the accessible webview renderer and copied codicon CSS and font assets into `dist/codicons/` (D-036). | this change |
 | 2026-12-17 | Wired the VS Code view, status bar, commands, manifest and integration runner on sample data; VS Code adapters use integration coverage (D-037). | this change |
 | 2026-12-17 | Fixed extension wiring and reduced the zod bundle; CJS extension and integration bundles now use `.cjs` (D-038). | this change |
+| 2026-12-17 | Phase 1 closed out: documented the completed skeleton, real commands and Phase 2 follow-ups. | this change |

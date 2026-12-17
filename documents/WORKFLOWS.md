@@ -1,8 +1,8 @@
 # WORKFLOWS.md: Development, testing, debugging & deployment
 
-> **Status:** Phase 1 hasn't started, so there's no `package.json`, no scripts and no CI yet. The script names in §2 are the contract Phase 1 must implement, so docs, CI and agents can rely on them. If a name changes, update this file in the same change.
+> **Status:** Phase 1 is complete and Phase 2 (agy) is next. The scripts below exist in `package.json`. Hosted CI hasn't run yet because nothing has been pushed. If a script name changes, update this file in the same change.
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 ## 1. Prerequisites
 
@@ -20,9 +20,9 @@ Last updated: 2026-12-16
 | `npm run build` | Production esbuild bundle: `dist/extension.cjs` and `dist/webview.js` |
 | `npm run watch` | esbuild watch mode with sourcemaps, for development |
 | `npm run typecheck` | `tsc --noEmit` for the extension, webview and test configs |
-| `npm run lint` | ESLint with `--max-warnings 0`, plus `shellcheck` on `resources/bridge/*.sh` |
+| `npm run lint` | ESLint with `--max-warnings 0`; shellcheck joins with the first `.sh` file in Phase 3 |
 | `npm run format` / `npm run format:check` | Prettier, writing or only checking |
-| `npm test` | vitest: unit, provider, connector, bridge, guarantee, coordination and a11y suites |
+| `npm test` | vitest: core, infrastructure, provider-schema, host, webview, lint-guard and a11y suites |
 | `npm run test:watch` | vitest in watch mode |
 | `npm run test:coverage` | `npm test` with coverage and the thresholds from STANDARDS §6 |
 | `npm run test:integration` | `@vscode/test-electron` suite |
@@ -32,12 +32,13 @@ Last updated: 2026-12-16
 | `npm run probe` | Checks live vendor sources against the schemas. Read-only, owner machine. |
 | `npm run probe -- --save-fixtures` | Same, and also writes redacted fixtures to `test/fixtures/` |
 | `npm run package` | `vsce package`, producing `ai-gauge-<version>.vsix` |
+| `npm run check:vsix` | Checks the `.vsix` contents against the allowlist |
 
 ## 3. Development loop
 
 1. `npm ci`
 2. `npm run watch`
-3. Press F5 and pick **Run Extension** (it opens an Extension Development Host). Phase 1 adds `.vscode/launch.json` and `tasks.json`.
+3. Press F5 and pick **Run Extension** (it opens an Extension Development Host). `.vscode/launch.json` and `tasks.json` are in place.
 4. After a rebuild, run **Developer: Reload Window** in the development host.
 5. **Logs** are in the Output panel under "AI Gauge". For more detail, set `"aiGauge.logLevel": "debug"` in the development host's user settings.
 6. **Webview:** run **Developer: Open Webview Developer Tools** in the development host.
