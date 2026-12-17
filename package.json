@@ -40,7 +40,10 @@
     "test:coverage": "vitest run --coverage",
     "check:size": "tsx scripts/check-size.ts",
     "probe": "tsx scripts/probe.ts",
-    "check:fixtures": "tsx scripts/check-fixtures.ts"
+    "check:fixtures": "tsx scripts/check-fixtures.ts",
+    "package": "vsce package --no-dependencies",
+    "check:vsix": "tsx scripts/check-vsix.ts",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run check:size && npm run check:fixtures"
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
@@ -49,6 +52,7 @@
     "@types/vscode": "1.90.0",
     "@vitest/coverage-v8": "^4.1.12",
     "@vitest/eslint-plugin": "^1.6.28",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
