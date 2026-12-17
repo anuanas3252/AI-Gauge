@@ -21,13 +21,27 @@ export async function handleViewMessage(
   handlers: ViewHandlers,
   logger: Logger,
 ): Promise<void> {
-  const parsed = viewToHostSchema.safeParse(raw);
-  if (!parsed.success) {
+  let message: ViewToHostMessage;
+  try {
+    let normalized: object | undefined;
+    if (raw !== null && typeof raw === 'object') {
+      const prototype: unknown = Object.getPrototypeOf(raw);
+      if (prototype === Object.prototype || prototype === null) {
+        normalized = { ...raw };
+      }
+    }
+
+    const parsed = viewToHostSchema.safeParse(normalized);
+    if (!parsed.success) {
+      logger.debug('Dropped invalid webview message');
+      return;
+    }
+    message = parsed.data;
+  } catch {
     logger.debug('Dropped invalid webview message');
     return;
   }
 
-  const message: ViewToHostMessage = parsed.data;
   try {
     switch (message.type) {
       case 'ready':

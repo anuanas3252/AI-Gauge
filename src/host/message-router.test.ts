@@ -58,6 +58,7 @@ describe('handleViewMessage', () => {
     { type: 'openTerminal', cmd: 'rm -rf ~' },
     { type: 'refresh', x: 1 },
     { type: 'openTerminal', cmd: 'claude', x: 1 },
+    Object.assign(new Date(), { type: 'refresh' }),
   ])('drops invalid message %j and logs no payload', async (message) => {
     const handlers = makeHandlers();
     const logger = makeLogger();
@@ -68,6 +69,38 @@ describe('handleViewMessage', () => {
       expect(handler).not.toHaveBeenCalled();
     }
     expect(logger.debug).toHaveBeenCalledWith(expect.any(String));
+  });
+
+  it.each([
+    { __proto__: { type: 'refresh' } },
+    { __proto__: { cmd: 'claude' }, type: 'openTerminal' },
+  ])('drops prototype-inherited message fields', async (message) => {
+    const handlers = makeHandlers();
+    const logger = makeLogger();
+
+    await expect(handleViewMessage(message, handlers, logger)).resolves.toBeUndefined();
+
+    for (const handler of Object.values(handlers)) {
+      expect(handler).not.toHaveBeenCalled();
+    }
+    expect(logger.debug).toHaveBeenCalledExactlyOnceWith('Dropped invalid webview message');
+  });
+
+  it('drops a message whose type getter throws', async () => {
+    const handlers = makeHandlers();
+    const logger = makeLogger();
+    const message = {
+      get type(): string {
+        throw new Error('type getter failed');
+      },
+    };
+
+    await expect(handleViewMessage(message, handlers, logger)).resolves.toBeUndefined();
+
+    for (const handler of Object.values(handlers)) {
+      expect(handler).not.toHaveBeenCalled();
+    }
+    expect(logger.debug).toHaveBeenCalledExactlyOnceWith('Dropped invalid webview message');
   });
 
   it('logs and swallows a throwing handler', async () => {
