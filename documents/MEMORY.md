@@ -12,7 +12,7 @@ This file holds facts that stay true across sessions and that no single file sta
 
 - **Phase:** Phase 1 is done: the pinned view and status bar run on clearly labelled sample data, with settings, logs, tests, quality gates and a read-only probe. Phase 2 (agy) is next. The owner's checks passed on 2026-12-17: the manual UI check (F5, all four themes, Tab order) and the probe, which captured `test/fixtures/claude/claude-json.json` and `test/fixtures/agy/{usage.json,models.txt}`.
 - **Spec:** v1.2, status "ready for owner approval" (O-5). The owner reconfirmed the name AI Gauge on 2026-12-17.
-- **CI:** Every job passes on PR #1 on Linux and Windows (2026-12-17); macOS passed on the first run. CI runs only on PRs into `main` and pushes to `main`, and the macOS `check` runs only on pushes to `main`, because hosted macOS arm64 runners went unacquired four times in a row on 2026-12-17 (owner). CodeQL waits on O-3.
+- **CI:** Every job passes on PR #1 on Linux and Windows (2026-12-17); macOS passed on the first run. CI runs only on PRs into `main` and pushes to `main`, and the macOS `check` runs only on pushes to `main`, because hosted macOS arm64 runners went unacquired four times in a row on 2026-12-17 (owner). `main` and `dev` are protected by repository rulesets (D-040). CodeQL waits on O-3.
 - **Phase 2 testing:** The G5 fs and network spies over a full refresh arrive with the first provider. The integration test "no child process during activation" also arrives in Phase 2, the first phase that spawns. Because the extension activates on `onStartupFinished`, an integration spy can't observe activation from mocha code, so that G7 test needs a Phase 2 design.
 - **Later lint gates:** shellcheck joins `lint` with the first `.sh` file (Phase 3), and PSScriptAnalyzer joins in Phase 5.
 - **Open for Phase 2:** the multi-group agy `appliesTo` mapping.
@@ -131,3 +131,4 @@ Add dated one-line entries: what surprised us, and what to do differently next t
 
 - **2026-12-17:** A stale build output (`dist/extension.js` after the `.cjs` rename) failed the size gate, so build scripts now clear their output directories first.
 - **2026-12-17:** Windows runners check out CRLF unless `.gitattributes` says `eol=lf`, and Prettier then flags every file. The gitleaks action needs `GITHUB_TOKEN` on `pull_request` events even though push events pass without it.
+- **2026-12-17:** A misspelt required check in the `main` ruleset (`secuirty`) left PR #7 BLOCKED while every check was green, and `gh pr checks --required` didn't show the missing name. Read the ruleset itself (`gh api .../rulesets/<id>`) and compare its check names with the CI job names.

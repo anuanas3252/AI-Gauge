@@ -186,7 +186,7 @@ The only runtime dependencies are `zod` and one TOML parser (§12.1, D-011, D-01
 
 ## 12. Git & change hygiene
 
-- Work on `dev` or a short-lived branch off it. PRs target `main`, and releases are tagged on `main` (D-024).
+- Work on `dev` or a short-lived branch off it. PRs target `main`, and releases are tagged on `main` (D-024). `main` accepts changes only through a PR with the required checks green, and nobody can force-push or delete `main` or `dev` (D-040).
 - Use Conventional Commits: `feat(kimi): …`, `fix(claude): …`, `test(core): …`, `docs: …`, `ci: …`, `chore: …`. Scopes: `core`, `claude`, `kimi`, `agy`, `host`, `webview`, `bridge`, `infra`, `ci`, `docs`.
 - Keep PRs small, one phase step at a time where possible (§14).
 - Update `CHANGELOG.md` for user-visible changes, plus `DECISIONS.md` and `MEMORY.md`, in the same PR.

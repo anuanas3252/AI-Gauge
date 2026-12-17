@@ -56,6 +56,7 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | D-037 | VS Code adapter files are covered by integration (G7), not unit coverage | Proposed |
 | D-038 | CJS bundles use the `.cjs` extension | Proposed |
 | D-039 | Text files use LF on every OS | Proposed |
+| D-040 | Branch protection with repository rulesets | Accepted |
 
 ## Entry template
 
@@ -341,6 +342,20 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 - **Consequences:** `format:check` behaves the same on Linux, macOS and Windows. Files that must keep CRLF would need their own `.gitattributes` line; none exist today, and PowerShell runs `.ps1` files with LF endings.
 - **Alternatives:** Setting `endOfLine: "auto"` in Prettier was rejected because it lets mixed line endings into the repo. Turning `core.autocrlf` off in CI only was rejected because it fixes CI but not Windows contributors.
 
+### D-040 Branch protection with repository rulesets
+- **Status:** Accepted · **Date:** 2026-12-17 · **By:** owner · **Spec:** §12.4, §13
+- **Context:** The repository is public and owned by a personal account, so only the owner and collaborators can push or merge; anyone else can only fork and open a PR. That still left `main` and `dev` open to force pushes, deletion and merges with failing CI. Rulesets on personal-account repositories exempt roles and apps, not named people.
+- **Decision:** Two active branch rulesets, set up by the owner in Settings → Rules → Rulesets:
+  - **Protect main** (the default branch): block deletion and force pushes. Require a PR with 0 approvals and resolved conversations. Require the checks `check (ubuntu-latest)`, `check (windows-latest)`, `integration`, `package` and `security` from GitHub Actions, without "require branches to be up to date". Bypass: Repository admin, for pull requests only.
+  - **Protect dev:** block deletion and force pushes, with no bypass and no PR or check requirement.
+  - Actions: fork PR workflows from external contributors wait for the owner's approval.
+- **Consequences:**
+  - Changes reach `main` only through a PR with those five checks green. Agents work with write access, so they can never bypass.
+  - Required check names must match CI job names exactly. Renaming a job or matrix entry means updating the ruleset in the same change, or every PR into `main` waits forever on a check that never reports. A misspelt `secuirty` did exactly that to PR #7 on 2026-12-17.
+  - macOS isn't required, because it runs only on pushes to `main`.
+  - Raise the approval count once someone other than the author reviews PRs.
+- **Alternatives:** Classic branch protection rules were passed over: rulesets stack, can be switched off without being deleted, and anyone with read access can view them. Required approvals were rejected for now because the owner can't approve their own PRs. "Require branches to be up to date" was rejected because every merge from `dev` adds a merge commit that `dev` lacks, so each PR would need an update first. PR and check rules on `dev` were rejected because work is pushed straight to `dev` and CI doesn't run on those pushes.
+
 ---
 
 ## Open questions
@@ -385,3 +400,4 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | 2026-12-17 | Probe fixture redaction drops `accountUuid`, `organizationUuid` and `userID` at any depth and replaces every UUID with a zero placeholder; the leak check rejects any other UUID. Found when the first capture leaked the Claude cache's `accountUuid`; the leak check caught it and the probe deleted the files. | this change |
 | 2026-12-17 | The macOS `check` job runs only on pushes to `main`; PRs check Linux and Windows. Hosted macOS runners went unacquired four times in a row, which left PR runs red without running a step (owner). | this change |
 | 2026-12-17 | Dependabot ignores the upgrades held back on purpose (`@types/vscode`, `@types/node` and the Vitest, mocha, `@vscode/test-cli`, `@vscode/test-electron` and TypeScript majors). Its first five PRs proposed exactly those and were closed (owner). | this change |
+| 2026-12-17 | Owner protected `main` and `dev` with repository rulesets and made fork PR workflows wait for approval (D-040). | this change |
