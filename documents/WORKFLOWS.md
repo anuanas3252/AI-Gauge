@@ -152,7 +152,7 @@ Use this if the bridge or extension is broken, or the extension was uninstalled 
 
 | Job | Runners | Steps |
 |---|---|---|
-| `check` | ubuntu, macos, windows | `npm ci` → `format:check` → `lint` → `typecheck` → `test:coverage` → `build` → `check:size` → `check:fixtures` |
+| `check` | ubuntu and windows on PRs; ubuntu, macos and windows on pushes to `main` (hosted macOS runners often lack capacity; owner, 2026-12-17) | `npm ci` → `format:check` → `lint` → `typecheck` → `test:coverage` → `build` → `check:size` → `check:fixtures` |
 | `integration` | ubuntu (`xvfb-run`) | `npm ci` → `build` → `test:integration` |
 | `package` | ubuntu | `npm run package` → `.vsix` content allowlist check (`vsce ls`) → upload the `.vsix` as an artifact |
 | `security` | ubuntu | `npm audit --omit=dev --audit-level=high` → secret scan over the PR's commits |
