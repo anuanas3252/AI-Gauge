@@ -1,0 +1,3 @@
+# Check out text files with LF on every OS, so Prettier's default `endOfLine: "lf"`
+# passes on Windows, where Git's `core.autocrlf` would otherwise convert to CRLF (D-039).
+* text=auto eol=lf

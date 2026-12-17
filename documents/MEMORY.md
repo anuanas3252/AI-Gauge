@@ -12,7 +12,7 @@ This file holds facts that stay true across sessions and that no single file sta
 
 - **Phase:** Phase 1 is done: the pinned view and status bar run on clearly labelled sample data, with settings, logs, tests, quality gates and a read-only probe. Phase 2 (agy) is next.
 - **Spec:** v1.2, status "ready for owner approval" (O-5). The owner reconfirmed the name AI Gauge on 2026-12-17.
-- **CI:** Hosted CI hasn't run yet; nothing has been pushed. CodeQL waits on O-3.
+- **CI:** First hosted run on 2026-12-17 (PR #1): ubuntu, macOS, integration and package passed. Windows failed `format:check` on CRLF checkouts, now fixed by `.gitattributes` (D-039); Windows lint and tests had not run yet at that point. CI runs only on PRs into `main` and pushes to `main` (owner, 2026-12-17). CodeQL waits on O-3.
 - **Phase 2 testing:** The G5 fs and network spies over a full refresh arrive with the first provider. The integration test "no child process during activation" also arrives in Phase 2, the first phase that spawns. Because the extension activates on `onStartupFinished`, an integration spy can't observe activation from mocha code, so that G7 test needs a Phase 2 design.
 - **Later lint gates:** shellcheck joins `lint` with the first `.sh` file (Phase 3), and PSScriptAnalyzer joins in Phase 5.
 - **Open for Phase 2:** the multi-group agy `appliesTo` mapping.
@@ -129,3 +129,4 @@ Verified on Linux on 2026-12-16 unless marked *(docs)*.
 Add dated one-line entries: what surprised us, and what to do differently next time.
 
 - **2026-12-17:** A stale build output (`dist/extension.js` after the `.cjs` rename) failed the size gate, so build scripts now clear their output directories first.
+- **2026-12-17:** Windows runners check out CRLF unless `.gitattributes` says `eol=lf`, and Prettier then flags every file. The gitleaks action needs `GITHUB_TOKEN` on `pull_request` events even though push events pass without it.

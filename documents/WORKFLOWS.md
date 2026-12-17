@@ -148,7 +148,7 @@ Use this if the bridge or extension is broken, or the extension was uninstalled 
 
 ## 8. CI (GitHub Actions, created in Phase 1)
 
-**`.github/workflows/ci.yml`** runs on pull requests and on pushes to `dev` and `main`:
+**`.github/workflows/ci.yml`** runs on pull requests into `main` and on pushes to `main` only (owner, 2026-12-17), so a push to `dev` with an open PR doesn't start a second, duplicate run:
 
 | Job | Runners | Steps |
 |---|---|---|
@@ -169,7 +169,7 @@ Use this if the bridge or extension is broken, or the extension was uninstalled 
    - When the tag contains `-beta`, add `--pre-release` to both (ovsx support still to confirm, B-4).
 5. Attach the `.vsix` to a GitHub Release.
 
-**Hygiene** (D-025): default `permissions: contents: read`, and `id-token: write` only on the publish job. Actions are pinned by commit SHA, and `OVSX_PAT` is available only in the protected `release` environment.
+**Hygiene** (D-025): default `permissions: contents: read`. The `security` job adds `pull-requests: read`, so the secret scan can list a PR's commits with `GITHUB_TOKEN`, and `id-token: write` is granted only on the publish job. Actions are pinned by commit SHA, and `OVSX_PAT` is available only in the protected `release` environment.
 
 ## 9. Release
 

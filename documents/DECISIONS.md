@@ -55,6 +55,7 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | D-036 | Codicons ship from `@vscode/codicons` in `dist/codicons/` | Proposed |
 | D-037 | VS Code adapter files are covered by integration (G7), not unit coverage | Proposed |
 | D-038 | CJS bundles use the `.cjs` extension | Proposed |
+| D-039 | Text files use LF on every OS | Proposed |
 
 ## Entry template
 
@@ -333,6 +334,13 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 - **Consequences:** The package remains ESM for scripts and configuration while the extension host and Mocha can require their CJS bundles. The webview remains a browser IIFE bundle named `dist/webview.js`.
 - **Alternatives:** Dropping `type: module` was rejected because it breaks the scripts' top-level `await` and Vitest's ESM config loading.
 
+### D-039 Text files use LF on every OS
+- **Status:** Proposed · **Date:** 2026-12-17 · **By:** builder · **Spec:** §13
+- **Context:** The first hosted CI run failed `format:check` on Windows for all 89 checked files. The Windows runner's Git has `core.autocrlf` on, so checkout converts LF to CRLF, and Prettier's default `endOfLine: "lf"` then rejects every file. Windows contributors would hit the same thing locally.
+- **Decision:** A root `.gitattributes` with `* text=auto eol=lf`, so Git checks out text files with LF on every OS and Git's binary detection still leaves binaries alone.
+- **Consequences:** `format:check` behaves the same on Linux, macOS and Windows. Files that must keep CRLF would need their own `.gitattributes` line; none exist today, and PowerShell runs `.ps1` files with LF endings.
+- **Alternatives:** Setting `endOfLine: "auto"` in Prettier was rejected because it lets mixed line endings into the repo. Turning `core.autocrlf` off in CI only was rejected because it fixes CI but not Windows contributors.
+
 ---
 
 ## Open questions
@@ -373,3 +381,4 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | 2026-12-17 | Fixed extension wiring and reduced the zod bundle; CJS extension and integration bundles now use `.cjs` (D-038). | this change |
 | 2026-12-17 | Phase 1 closed out: documented the completed skeleton, real commands and Phase 2 follow-ups. | this change |
 | 2026-12-17 | Owner reconfirmed the name AI Gauge. `documents/spec.md` restored to v1.2, after `be897ee` had re-added v1.1 with the working name "Agent Quota". The two versions differ only in the name. | this change |
+| 2026-12-17 | First hosted CI run fixes: LF line endings on every OS (D-039), and the PR secret scan gets `GITHUB_TOKEN` with `pull-requests: read`. CI now runs only on PRs into `main` and pushes to `main` (owner). | this change |
