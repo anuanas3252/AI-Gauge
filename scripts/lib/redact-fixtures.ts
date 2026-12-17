@@ -10,6 +10,17 @@ export const PLACEHOLDERS: {
   organizationName: 'Example Org',
 };
 
+// Account and organisation identifiers. They are dropped wherever they appear: Claude's cache
+// carries `accountUuid` next to the usage data, not only inside `oauthAccount`.
+export const IDENTIFIER_KEYS = ['accountUuid', 'organizationUuid', 'userID'] as const;
+const identifierKeys: ReadonlySet<string> = new Set(IDENTIFIER_KEYS);
+
+// Vendor identifiers are UUIDs, and the repo is public, so any UUID that reaches a fixture is
+// replaced, whatever key or text it sits in.
+export const UUID_PLACEHOLDER = '00000000-0000-0000-0000-000000000000';
+export const UUID_PATTERN_SOURCE = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const uuidPattern = new RegExp(UUID_PATTERN_SOURCE, 'gi');
+
 const planFields = [
   'planDisplayName',
   'organizationType',
@@ -20,7 +31,7 @@ const planFields = [
 
 export function redactDeep(value: unknown): unknown {
   if (typeof value === 'string') {
-    return redact(value);
+    return redact(value).replace(uuidPattern, UUID_PLACEHOLDER);
   }
   if (Array.isArray(value)) {
     return value.map((item) => redactDeep(item));
@@ -28,7 +39,9 @@ export function redactDeep(value: unknown): unknown {
   if (typeof value === 'object' && value !== null) {
     const result: Record<string, unknown> = {};
     for (const [key, item] of Object.entries(value)) {
-      result[key] = redactDeep(item);
+      if (!identifierKeys.has(key)) {
+        result[key] = redactDeep(item);
+      }
     }
     return result;
   }

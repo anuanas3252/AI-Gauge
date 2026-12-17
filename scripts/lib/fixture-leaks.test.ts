@@ -1,8 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { findFixtureLeaks } from './fixture-leaks';
+import { UUID_PLACEHOLDER } from './redact-fixtures';
 
 const leakCases = [
+  { kind: 'uuid', text: '"conversation_id": "3f2504e0-4f89-11d3-9a0c-0305e82c3301"' },
   { kind: 'email', text: 'private@example.org' },
   { kind: 'jwt', text: 'eyJabcdefghijk' },
   { kind: 'sk-key', text: 'sk-abcdefgh' },
@@ -55,6 +57,10 @@ describe('findFixtureLeaks', () => {
       expect(findFixtureLeaks(text)).toEqual([]);
     },
   );
+
+  it('accepts the zero UUID placeholder', () => {
+    expect(findFixtureLeaks(`"conversation_id": "${UUID_PLACEHOLDER}"`)).toEqual([]);
+  });
 
   it('flags a near-placeholder identity value', () => {
     expect(findFixtureLeaks('"emailAddress": "user@exampleXcom"')).toContainEqual({

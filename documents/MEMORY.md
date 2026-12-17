@@ -73,7 +73,7 @@ Verified on Linux on 2026-12-16 unless marked *(docs)*.
   - Each window can be absent on its own, and Claude Code drops a window once its `resets_at` passes.
   - The command runs at session start and after every assistant message, debounced at 300 ms. A new trigger cancels an in-flight run.
   - Concurrent sessions overwrite each other's feed. That's fine, because limits are account-wide.
-- **Claude cache:** it was 16.6 h old when observed. Only `weekly_all` and `weekly_scoped` limit kinds have been seen. `five_hour: null` means there's no active 5-hour window.
+- **Claude cache:** it was 16.6 h old when observed. Only `weekly_all` and `weekly_scoped` limit kinds have been seen. `five_hour: null` means there's no active 5-hour window. Observed 2026-12-17: `cachedUsageUtilization` also carries `accountUuid` beside `fetchedAtMs` and `utilization`, and `utilization` has about 20 unlabelled codename keys. Fixture redaction therefore drops identifier keys at any depth and replaces every UUID.
 - **Kimi:**
   - `kimi web --json` is ready in about 0.8 s, binds 127.0.0.1 and prints one JSON line.
   - Kimi refreshes its own login, under its own lock.
