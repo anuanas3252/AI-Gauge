@@ -1,0 +1,69 @@
+{
+  "oauthAccount": {
+    "planDisplayName": "Ultra",
+    "organizationType": "claude_max",
+    "organizationRateLimitTier": "default_claude_max_20x",
+    "billingType": "stripe",
+    "hasExtraUsageEnabled": false,
+    "displayName": "Test User",
+    "emailAddress": "user@example.com",
+    "organizationName": "Example Org"
+  },
+  "cachedUsageUtilization": {
+    "fetchedAtMs": 1781673600000,
+    "utilization": {
+      "five_hour": null,
+      "seven_day": {
+        "utilization": 15.0,
+        "resets_at": "2026-12-22T08:00:00Z",
+        "locked_reason": null
+      },
+      "seven_day_opus": null,
+      "seven_day_sonnet": null,
+      "limits": [
+        {
+          "kind": "weekly_all",
+          "group": "weekly",
+          "percent": 15,
+          "percent_precise": 14.6,
+          "severity": "normal",
+          "resets_at": "2026-12-22T08:00:00Z",
+          "scope": null,
+          "is_active": true
+        },
+        {
+          "kind": "weekly_scoped",
+          "group": "weekly",
+          "percent": 8,
+          "scope": {
+            "model": {
+              "display_name": "Fable"
+            }
+          },
+          "scope_key": "fable",
+          "is_active": false
+        }
+      ],
+      "meter": {
+        "show_from": 70,
+        "warning": 75,
+        "critical": 90
+      },
+      "extra_usage": {
+        "is_enabled": false,
+        "spend_limit_reached": false,
+        "monthly_limit": null,
+        "used_credits": null,
+        "currency": null
+      },
+      "spend": {
+        "used": {
+          "amount_minor": 0,
+          "currency": "USD",
+          "exponent": 2
+        },
+        "enabled": false
+      }
+    }
+  }
+}

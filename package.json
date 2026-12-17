@@ -1,0 +1,225 @@
+{
+  "name": "ai-gauge",
+  "displayName": "AI Gauge",
+  "publisher": "ai-gauge-placeholder",
+  "license": "MIT",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Plan usage, limits and model availability for Claude Code, Kimi Code and Antigravity.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/anuanas3252/AI-Gauge"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./dist/extension.cjs",
+  "extensionKind": [
+    "workspace",
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:aiGauge.view"
+  ],
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "pricing": "Free",
+  "keywords": [
+    "ai",
+    "usage",
+    "quota",
+    "claude",
+    "kimi",
+    "antigravity"
+  ],
+  "bugs": {
+    "url": "https://github.com/anuanas3252/AI-Gauge/issues"
+  },
+  "qna": "https://github.com/anuanas3252/AI-Gauge/issues",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Sample usage is available, but vendor path settings are restricted in untrusted workspaces.",
+      "restrictedConfigurations": [
+        "aiGauge.claude.configDir",
+        "aiGauge.kimi.path",
+        "aiGauge.agy.path"
+      ]
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "aiGauge",
+          "title": "AI Gauge",
+          "icon": "media/ai-gauge.svg"
+        }
+      ]
+    },
+    "views": {
+      "aiGauge": [
+        {
+          "type": "webview",
+          "id": "aiGauge.view",
+          "name": "Usage"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "aiGauge.refresh",
+        "title": "Refresh Now",
+        "category": "AI Gauge",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "aiGauge.focus",
+        "title": "Show",
+        "category": "AI Gauge"
+      },
+      {
+        "command": "aiGauge.showLogs",
+        "title": "Show Logs",
+        "category": "AI Gauge"
+      },
+      {
+        "command": "aiGauge.openSettings",
+        "title": "Settings",
+        "category": "AI Gauge"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "aiGauge.refresh",
+          "group": "navigation",
+          "when": "view == aiGauge.view"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AI Gauge",
+      "properties": {
+        "aiGauge.refreshIntervalMinutes": {
+          "type": "number",
+          "default": 3,
+          "minimum": 1,
+          "description": "Polling interval in minutes for Kimi Code and Antigravity."
+        },
+        "aiGauge.providers.claude.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show Claude Code when it is installed."
+        },
+        "aiGauge.providers.kimi.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show Kimi Code when it is installed."
+        },
+        "aiGauge.providers.agy.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show Antigravity when it is installed."
+        },
+        "aiGauge.showUninstalled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show cards for providers that are not installed."
+        },
+        "aiGauge.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the usage summary in the status bar."
+        },
+        "aiGauge.thresholds.warning": {
+          "type": "number",
+          "default": 75,
+          "description": "Percentage used at which usage is shown as a warning."
+        },
+        "aiGauge.thresholds.critical": {
+          "type": "number",
+          "default": 90,
+          "description": "Percentage used at which usage is shown as critical."
+        },
+        "aiGauge.claude.configDir": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Claude Code configuration directory. Leave blank to use CLAUDE_CONFIG_DIR or ~/.claude."
+        },
+        "aiGauge.kimi.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Path to the Kimi Code executable. Leave blank to detect it automatically."
+        },
+        "aiGauge.agy.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Path to the Antigravity executable. Leave blank to detect it automatically."
+        },
+        "aiGauge.logLevel": {
+          "type": "string",
+          "default": "info",
+          "enum": [
+            "off",
+            "error",
+            "info",
+            "debug"
+          ],
+          "description": "Amount of detail written to the AI Gauge output channel."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "watch": "tsx scripts/build.ts --watch",
+    "typecheck": "tsc -p tsconfig.extension.json && tsc -p tsconfig.webview.json && tsc -p tsconfig.test.json",
+    "lint": "eslint . --max-warnings 0 --report-unused-disable-directives",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:integration": "npm run build && tsx scripts/build-integration.ts && vscode-test",
+    "check:size": "tsx scripts/check-size.ts",
+    "probe": "tsx scripts/probe.ts",
+    "check:fixtures": "tsx scripts/check-fixtures.ts",
+    "package": "vsce package --no-dependencies",
+    "check:vsix": "tsx scripts/check-vsix.ts",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run check:size && npm run check:fixtures"
+  },
+  "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
+    "@eslint/js": "^10.0.1",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.19.43",
+    "@types/vscode": "1.90.0",
+    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/eslint-plugin": "^1.6.28",
+    "@vscode/codicons": "^0.0.46-24",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "jsdom": "^31.3.0",
+    "mocha": "^11.8.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
