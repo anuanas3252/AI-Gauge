@@ -1,3 +1,4 @@
+import { copyFile, mkdir } from 'node:fs/promises';
 import { build, context } from 'esbuild';
 import type { BuildOptions } from 'esbuild';
 
@@ -27,6 +28,15 @@ const webviewOptions: BuildOptions = {
   format: 'iife',
   target: 'es2022',
 };
+
+const codiconSource = 'node_modules/@vscode/codicons/dist';
+const codiconTarget = 'dist/codicons';
+await mkdir(codiconTarget, { recursive: true });
+await Promise.all(
+  ['codicon.css', 'codicon.ttf'].map((file) =>
+    copyFile(`${codiconSource}/${file}`, `${codiconTarget}/${file}`),
+  ),
+);
 
 if (watch) {
   const contexts = await Promise.all([context(extensionOptions), context(webviewOptions)]);
