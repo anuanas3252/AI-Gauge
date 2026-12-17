@@ -152,7 +152,7 @@ Use this if the bridge or extension is broken, or the extension was uninstalled 
 
 | Job | Runners | Steps |
 |---|---|---|
-| `check` | ubuntu, macos, windows | `npm ci` → `format:check` → `lint` → `typecheck` → `test:coverage` → `build` → `check:size` → `check:fixtures` |
+| `check` | ubuntu and windows on PRs; ubuntu, macos and windows on pushes to `main` (hosted macOS runners often lack capacity; owner, 2026-12-17) | `npm ci` → `format:check` → `lint` → `typecheck` → `test:coverage` → `build` → `check:size` → `check:fixtures` |
 | `integration` | ubuntu (`xvfb-run`) | `npm ci` → `build` → `test:integration` |
 | `package` | ubuntu | `npm run package` → `.vsix` content allowlist check (`vsce ls`) → upload the `.vsix` as an artifact |
 | `security` | ubuntu | `npm audit --omit=dev --audit-level=high` → secret scan over the PR's commits |
@@ -170,6 +170,12 @@ Use this if the bridge or extension is broken, or the extension was uninstalled 
 5. Attach the `.vsix` to a GitHub Release.
 
 **Hygiene** (D-025): default `permissions: contents: read`. The `security` job adds `pull-requests: read`, so the secret scan can list a PR's commits with `GITHUB_TOKEN`, and `id-token: write` is granted only on the publish job. Actions are pinned by commit SHA, and `OVSX_PAT` is available only in the protected `release` environment.
+
+**Branch protection** (D-040): rulesets live in Settings → Rules → Rulesets.
+- `main` takes changes only through a PR whose required checks pass: `check (ubuntu-latest)`, `check (windows-latest)`, `integration`, `package` and `security`.
+- `dev` blocks deletion and force pushes only, so direct pushes keep working.
+- When you rename a CI job or matrix entry, update the ruleset in the same change. Otherwise PRs into `main` block on a check that never reports.
+- To see why a PR is blocked: `gh pr view <n> --json mergeStateStatus`, then compare `gh api repos/<owner>/<repo>/rulesets/<id>` with the job names in `gh pr checks <n>`.
 
 ## 9. Release
 

@@ -12,7 +12,7 @@ This file holds facts that stay true across sessions and that no single file sta
 
 - **Phase:** Phase 1 is done: the pinned view and status bar run on clearly labelled sample data, with settings, logs, tests, quality gates and a read-only probe. Phase 2 (agy) is next. The owner's checks passed on 2026-12-17: the manual UI check (F5, all four themes, Tab order) and the probe, which captured `test/fixtures/claude/claude-json.json` and `test/fixtures/agy/{usage.json,models.txt}`.
 - **Spec:** v1.2, status "ready for owner approval" (O-5). The owner reconfirmed the name AI Gauge on 2026-12-17.
-- **CI:** First hosted run on 2026-12-17 (PR #1): ubuntu, macOS, integration and package passed. Windows failed `format:check` on CRLF checkouts, now fixed by `.gitattributes` (D-039); Windows lint and tests had not run yet at that point. CI runs only on PRs into `main` and pushes to `main` (owner, 2026-12-17). CodeQL waits on O-3.
+- **CI:** Every job passes on PR #1 on Linux and Windows (2026-12-17); macOS passed on the first run. CI runs only on PRs into `main` and pushes to `main`, and the macOS `check` runs only on pushes to `main`, because hosted macOS arm64 runners went unacquired four times in a row on 2026-12-17 (owner). `main` and `dev` are protected by repository rulesets (D-040). CodeQL waits on O-3.
 - **Phase 2 testing:** The G5 fs and network spies over a full refresh arrive with the first provider. The integration test "no child process during activation" also arrives in Phase 2, the first phase that spawns. Because the extension activates on `onStartupFinished`, an integration spy can't observe activation from mocha code, so that G7 test needs a Phase 2 design.
 - **Later lint gates:** shellcheck joins `lint` with the first `.sh` file (Phase 3), and PSScriptAnalyzer joins in Phase 5.
 - **Open for Phase 2:** the multi-group agy `appliesTo` mapping.
@@ -107,6 +107,7 @@ Verified on Linux on 2026-12-16 unless marked *(docs)*.
 - **Node version:** VS Code 1.90, the `engines` floor, runs extensions on Node 20 (Electron 29), so bundle for `node20`. Keep `@types/vscode` at the `engines` floor, because `vsce` refuses to package when `@types/vscode` is newer than `engines.vscode`.
 - **Toolchain pins (2026-12-17):** TypeScript `~6.0`, because typescript-eslint doesn't support 7 yet; vitest `^4`, because vitest 5 needs `@types/node` ≥22, above the Node 20 floor.
 - **Integration toolchain pins (2026-12-17):** mocha `^11` and `@vscode/test-cli` 0.0.15, because VS Code 1.90's Electron can't `require()` mocha 12's ESM internals; `@vscode/test-electron` `^3`, because v4 needs Node ≥24.5 but CI runs Node 22.
+- **Dependabot:** `.github/dependabot.yml` ignores the upgrades held back above, plus every `@types/vscode` bump and `@types/node` majors. Dependabot reads its config from `main`, so a rule takes effect only once merged there. Lift a rule when its reason goes away.
 - **Bundle budget (2026-12-17):** use `import * as z from 'zod'`, never `import { z }`: the named import pulls in every zod locale. `dist/` is 279,619 of 300,000 bytes; codicons are 188,384 of that. Phase 2 may need `zod/mini` (about 12 KB) or a codicon subset.
 - **Pre-releases:** the VS Code Marketplace accepts only `major.minor.patch` versions. A pre-release is a flag (`--pre-release`), not a semver suffix (D-023).
 - **Open VSX:** Cursor, Windsurf, VSCodium and Antigravity IDE install from Open VSX. The first publish needs the namespace created (`ovsx create-namespace`).
@@ -130,3 +131,4 @@ Add dated one-line entries: what surprised us, and what to do differently next t
 
 - **2026-12-17:** A stale build output (`dist/extension.js` after the `.cjs` rename) failed the size gate, so build scripts now clear their output directories first.
 - **2026-12-17:** Windows runners check out CRLF unless `.gitattributes` says `eol=lf`, and Prettier then flags every file. The gitleaks action needs `GITHUB_TOKEN` on `pull_request` events even though push events pass without it.
+- **2026-12-17:** A misspelt required check in the `main` ruleset (`secuirty`) left PR #7 BLOCKED while every check was green, and `gh pr checks --required` didn't show the missing name. Read the ruleset itself (`gh api .../rulesets/<id>`) and compare its check names with the CI job names.
