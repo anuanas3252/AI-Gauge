@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import { guardConfigs } from './eslint/guards.mjs';
 
@@ -31,4 +32,5 @@ export default tseslint.config(
   },
   ...guardConfigs,
   { ...tseslint.configs.disableTypeChecked, files: ['**/*.mjs'] },
+  { files: ['**/*.mjs'], languageOptions: { globals: globals.node } },
 );

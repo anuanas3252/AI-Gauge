@@ -17,3 +17,29 @@ export interface FileReader {
   exists(path: string): Promise<boolean>;
   isExecutable(path: string): Promise<boolean>;
 }
+
+export type RunResult =
+  | {
+      readonly kind: 'exited';
+      readonly code: number | null;
+      readonly signal: NodeJS.Signals | null;
+      readonly stdout: string;
+      readonly stderr: string;
+    }
+  | { readonly kind: 'timeout' }
+  | { readonly kind: 'aborted' }
+  | { readonly kind: 'too-much-output' }
+  | { readonly kind: 'spawn-error'; readonly message: string };
+
+export interface RunOptions {
+  readonly timeoutMs: number;
+  readonly signal?: AbortSignal;
+  readonly maxOutputBytes?: number;
+  readonly env?: NodeJS.ProcessEnv;
+}
+
+export interface ProcessRunner {
+  run(file: string, args: readonly string[], opts: RunOptions): Promise<RunResult>;
+  killAll(): Promise<void>;
+  liveCount(): number;
+}
