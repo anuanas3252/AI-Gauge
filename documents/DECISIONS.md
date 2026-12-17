@@ -48,6 +48,7 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | D-029 | `shared/` and `webview/` may type-import `core/types` | Proposed |
 | D-030 | Credential path literals are allowed only in `src/infra/paths.ts` and tests | Proposed |
 | D-031 | A configured binary path is used alone | Proposed |
+| D-032 | The Phase 1 probe covers the Claude cache and agy only | Proposed |
 
 ## Entry template
 
@@ -278,6 +279,13 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 - **Consequences:** A missing configured executable produces an unresolved binary that the caller can report; it never falls through to another installation.
 - **Alternatives:** Silently continuing to `PATH` and fallbacks was rejected because it conceals a broken setting and can execute an unintended binary.
 
+### D-032 The Phase 1 probe covers the Claude cache and agy only
+- **Status:** Proposed · **Date:** 2026-12-17 · **By:** builder · **Spec:** §7.3, §9
+- **Context:** The Claude feed needs the bridge arriving in Phase 3, and Kimi needs the `kimi web` lifecycle arriving in Phase 4. Phase 1 already has the Claude cache and agy schemas.
+- **Decision:** The Phase 1 probe validates the Claude account and cache plus agy usage and models. The Claude feed and Kimi always skip with their phase notes.
+- **Consequences:** The probe can capture redacted Claude cache and agy fixtures now. Feed and Kimi validation join the probe with their provider phases.
+- **Alternatives:** Probing the feed or Kimi without their bridge and process lifecycle was rejected because those sources are not available in Phase 1.
+
 ---
 
 ## Open questions
@@ -309,3 +317,4 @@ This is a lightweight decision record. Each decision gets one entry. Never delet
 | 2026-12-17 | Publishing steps updated for the retirement of Azure DevOps global PATs: the Marketplace now uses Trusted Publishing (D-028). Open VSX checked: no extension is named AI Gauge. | this change |
 | 2026-12-17 | ESLint layer and security guards added; `shared/` and `webview/` may type-import `core/types` (D-029), with credential-literal exemptions for `infra/paths` and tests (D-030). | this change |
 | 2026-12-17 | Added central paths, credential-refusing read-only file access and binary lookup; configured binary paths are used alone (D-031). | this change |
+| 2026-12-17 | Added read-only probe and fixture redaction tooling; Phase 1 covers the Claude cache and agy only (D-032). | this change |

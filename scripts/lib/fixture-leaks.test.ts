@@ -1,0 +1,61 @@
+import { readFile } from 'node:fs/promises';
+import { describe, expect, it } from 'vitest';
+import { findFixtureLeaks } from './fixture-leaks';
+
+const leakCases = [
+  { kind: 'email', text: 'private@example.org' },
+  { kind: 'jwt', text: 'eyJabcdefghijk' },
+  { kind: 'sk-key', text: 'sk-abcdefgh' },
+  { kind: 'bearer', text: 'Bearer private-token' },
+  { kind: 'avatar-url', text: 'https://example.org/avatar/private' },
+  { kind: 'identity-field', text: '"displayName": "Private Name"' },
+] as const;
+
+describe('findFixtureLeaks', () => {
+  it('finds nothing in the handwritten fixtures', async () => {
+    const paths = [
+      'test/fixtures/claude/claude-json.handwritten.json',
+      'test/fixtures/agy/usage.handwritten.json',
+      'test/fixtures/agy/models.handwritten.txt',
+    ];
+    const fixtures = await Promise.all(paths.map(async (path) => await readFile(path, 'utf8')));
+
+    expect(fixtures.flatMap((text) => findFixtureLeaks(text))).toEqual([]);
+  });
+
+  it.each(leakCases)('flags a $kind leak with its line number', ({ kind, text }) => {
+    const findings = findFixtureLeaks(`first line\n${text}\nthird line`);
+
+    expect(findings).toContainEqual({ line: 2, kind });
+  });
+
+  it('accepts all identity placeholders and a redacted bearer', () => {
+    const text = JSON.stringify({
+      displayName: 'Test User',
+      emailAddress: 'user@example.com',
+      organizationName: 'Example Org',
+      authorization: 'Bearer [REDACTED]',
+    });
+
+    expect(findFixtureLeaks(text)).toEqual([]);
+  });
+
+  it('flags account and user identifiers with any value', () => {
+    const text = '"accountUuid": null\n"organizationUuid": "id"\n"userID": 42';
+
+    expect(findFixtureLeaks(text)).toEqual([
+      { line: 1, kind: 'identity-field' },
+      { line: 2, kind: 'identity-field' },
+      { line: 3, kind: 'identity-field' },
+    ]);
+  });
+
+  it('never includes the leaked text in a finding', () => {
+    const leaked = 'private@example.org';
+
+    const findings = findFixtureLeaks(leaked);
+
+    expect(JSON.stringify(findings)).not.toContain(leaked);
+    expect(findings).toEqual([{ line: 1, kind: 'email' }]);
+  });
+});

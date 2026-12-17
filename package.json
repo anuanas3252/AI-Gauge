@@ -38,7 +38,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "check:size": "tsx scripts/check-size.ts"
+    "check:size": "tsx scripts/check-size.ts",
+    "probe": "tsx scripts/probe.ts",
+    "check:fixtures": "tsx scripts/check-fixtures.ts"
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
